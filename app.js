@@ -104,6 +104,84 @@ function t(key, values = {}) {
   return message;
 }
 Object.assign(interfaceMessages.en, {
+  makeRoomEyebrow: "MAKE ROOM FOR THE GOOD STUFF",
+  authEyebrow: "YOUR FAMILY, THROUGH YOUR LENS",
+  authLoginTitle: "Welcome back.",
+  authSignupTitle: "Create your account.",
+  authIntro: "Sign in or create an account to continue to Little Lens.",
+  authLoginTab: "Log in",
+  authSignupTab: "Sign up",
+  authUsername: "Username",
+  authEmail: "Email",
+  authPassword: "Password",
+  closeProfileSettings: "Close profile settings",
+  authPasswordHint: "Use at least 12 characters.",
+  authLoginSubmit: "Log in",
+  authSignupSubmit: "Create account",
+  authPrivacy: "Your account is stored securely on this app's server.",
+  authServerUnavailable: "Couldn't reach the account server. Please try again.",
+  checkingSignIn: "Checking your sign-in",
+  authLoggedOut: "You have logged out.",
+  authLogOut: "Log out",
+  accountAccess: "Account access",
+  parentAccountName: "Parent account username",
+  parentAccountHeading: "PARENT ACCOUNT",
+  childProfileLabel: "Child profile:",
+  childProfileHeading: "My child's profile",
+  manage: "Manage",
+  editAvatar: "Edit avatar",
+  profilePicture: "Profile picture",
+  profilePictureHint: "Choose the avatar for this child.",
+  parentAvatarLabel: "Choose parent avatar",
+  childAvatarLabel: "Choose {name}'s avatar",
+  sampleParentName: "e.g. Sam Taylor",
+  searchProfileNotice: "Search results include titles outside this profile's age guidance and content sensitivities; profile mismatches are flagged on each result.",
+  searchNotFit: "Not a fit for {name}'s profile: {reasons}.",
+  searchAgeMismatch: "age guidance is {age}+ (profile age {profileAge})",
+  searchSensitivityMismatch: "it matches selected content sensitivities: {themes}",
+  noResultsTitle: "Title not in our list yet",
+  noResultsSearchCopy: "“{query}” isn't in the Little Lens title list yet. Try another title, or check the rating board in your region.",
+});
+Object.assign(interfaceMessages.el, {
+  makeRoomEyebrow: "ΧΩΡΟΣ ΓΙΑ Ο,ΤΙ ΑΞΙΖΕΙ",
+  authEyebrow: "Η ΟΙΚΟΓΕΝΕΙΑ ΣΑΣ, ΜΕ ΤΟΝ ΔΙΚΟ ΣΑΣ ΦΑΚΟ",
+  authLoginTitle: "Καλώς επιστρέψατε.",
+  authSignupTitle: "Δημιουργήστε λογαριασμό.",
+  authIntro: "Συνδεθείτε ή δημιουργήστε λογαριασμό για να συνεχίσετε στο Little Lens.",
+  authLoginTab: "Σύνδεση",
+  authSignupTab: "Εγγραφή",
+  authUsername: "Όνομα χρήστη",
+  authEmail: "Email",
+  authPassword: "Κωδικός πρόσβασης",
+  closeProfileSettings: "Κλείσιμο ρυθμίσεων προφίλ",
+  authPasswordHint: "Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες.",
+  authLoginSubmit: "Σύνδεση",
+  authSignupSubmit: "Δημιουργία λογαριασμού",
+  authPrivacy: "Ο λογαριασμός σας αποθηκεύεται με ασφάλεια στον διακομιστή της εφαρμογής.",
+  authServerUnavailable: "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή λογαριασμών. Δοκιμάστε ξανά.",
+  checkingSignIn: "Έλεγχος σύνδεσης",
+  authLoggedOut: "Αποσυνδεθήκατε.",
+  authLogOut: "Αποσύνδεση",
+  accountAccess: "Πρόσβαση λογαριασμού",
+  parentAccountName: "Όνομα χρήστη γονέα",
+  parentAccountHeading: "ΛΟΓΑΡΙΑΣΜΟΣ ΓΟΝΕΑ",
+  childProfileLabel: "Προφίλ παιδιού:",
+  childProfileHeading: "Το προφίλ του παιδιού μου",
+  manage: "Διαχείριση",
+  editAvatar: "Επεξεργασία avatar",
+  profilePicture: "Εικόνα προφίλ",
+  profilePictureHint: "Επιλέξτε το avatar για αυτό το παιδί.",
+  parentAvatarLabel: "Επιλογή avatar γονέα",
+  childAvatarLabel: "Επιλογή avatar για τον/την {name}",
+  sampleParentName: "π.χ. Μαρία Παπαδοπούλου",
+  searchProfileNotice: "Η αναζήτηση περιλαμβάνει τίτλους πέρα από τις ηλικιακές οδηγίες και τις ευαισθησίες αυτού του προφίλ· οι ασυμφωνίες επισημαίνονται σε κάθε αποτέλεσμα.",
+  searchNotFit: "Δεν ταιριάζει στο προφίλ «{name}»: {reasons}.",
+  searchAgeMismatch: "η ηλικιακή οδηγία είναι {age}+ (ηλικία προφίλ {profileAge})",
+  searchSensitivityMismatch: "περιλαμβάνει επιλεγμένες ευαισθησίες περιεχομένου: {themes}",
+  noResultsTitle: "Ο τίτλος δεν υπάρχει ακόμη στη λίστα μας",
+  noResultsSearchCopy: "Το «{query}» δεν υπάρχει ακόμη στη λίστα τίτλων του Little Lens. Δοκιμάστε άλλον τίτλο ή ελέγξτε την αρμόδια αρχή αξιολόγησης της περιοχής σας.",
+});
+Object.assign(interfaceMessages.en, {
   contentSensitivities: "Content Sensitivities",
   avoidPrompt: "What content would you prefer to avoid?",
   learningDevelopment: "Learning and Development",
@@ -463,8 +541,10 @@ const defaultProfile = { id: "child-1", name: "My child", age: 8, avatar: "🐶"
 const defaultParentAccount = { name: "Your name", avatar: "🦉" };
 const profileAvatarOptions = ["🐶", "🐱", "🐻", "🦊", "🐼", "🐰", "🐴", "🐸", "🐯", "🐵", "🐨", "🐧"];
 const profileAvatarLabels = ["Dog", "Cat", "Bear", "Fox", "Panda", "Rabbit", "Horse", "Frog", "Tiger", "Monkey", "Koala", "Penguin"];
+const profileAvatarLabelsEl = ["Σκύλος", "Γάτα", "Αρκούδα", "Αλεπού", "Πάντα", "Κουνέλι", "Άλογο", "Βάτραχος", "Τίγρη", "Πίθηκος", "Κοάλα", "Πιγκουίνος"];
 const parentAvatarOptions = ["🦉", "🦅", "🐺", "🦁", "🐘", "🦒", "🐢", "🐬", "🦌", "🐋", "🦈", "🦚"];
 const parentAvatarLabels = ["Owl", "Eagle", "Wolf", "Lion", "Elephant", "Giraffe", "Turtle", "Dolphin", "Deer", "Whale", "Shark", "Peacock"];
+const parentAvatarLabelsEl = ["Κουκουβάγια", "Αετός", "Λύκος", "Λιοντάρι", "Ελέφαντας", "Καμηλοπάρδαλη", "Χελώνα", "Δελφίνι", "Ελάφι", "Φάλαινα", "Καρχαρίας", "Παγώνι"];
 function readStoredJson(key, fallback) {
   try {
     const stored = localStorage.getItem(key);
@@ -474,6 +554,7 @@ function readStoredJson(key, fallback) {
   }
 }
 let parentAccount = readStoredJson("little-lens-parent-account", { ...defaultParentAccount });
+let authenticatedUser = null;
 parentAccount = {
   ...defaultParentAccount,
   ...parentAccount,
@@ -500,7 +581,7 @@ const state = { query: "", type: "all", view: "discover", page: 1 };
 const titleReviews = readStoredJson("little-lens-reviews", {});
 
 function getParentName() {
-  return String(parentAccount?.name || "").trim() || defaultParentAccount.name;
+  return authenticatedUser?.username || String(parentAccount?.name || "").trim() || defaultParentAccount.name;
 }
 
 function getParentAvatar() {
@@ -510,6 +591,109 @@ function getParentAvatar() {
 function persistParentAccount() {
   localStorage.setItem("little-lens-parent-account", JSON.stringify(parentAccount));
 }
+
+const authGate = document.querySelector("#auth-gate");
+const authLoading = document.querySelector("#auth-loading");
+const appShell = document.querySelector(".app-shell");
+const authMessage = document.querySelector("#auth-message");
+const loginForm = document.querySelector("#login-form");
+const signupForm = document.querySelector("#signup-form");
+
+function showAuthMessage(message, isError = false) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle("is-error", isError);
+}
+
+function setAuthMode(mode) {
+  const isSignup = mode === "signup";
+  loginForm.hidden = isSignup;
+  signupForm.hidden = !isSignup;
+  document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+    const selected = button.dataset.authMode === mode;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  document.querySelector("#auth-title").textContent = t(isSignup ? "authSignupTitle" : "authLoginTitle");
+  document.querySelector(".auth-intro").textContent = t("authIntro");
+  showAuthMessage("");
+}
+
+async function postAuthRequest(path, payload) {
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: payload ? { "Content-Type": "application/json" } : {},
+    body: payload ? JSON.stringify(payload) : undefined,
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || t("authServerUnavailable"));
+  return data;
+}
+
+function enterAuthenticatedApp(user) {
+  if (!user || typeof user.username !== "string") throw new Error("The account server returned an invalid session.");
+  authenticatedUser = { username: user.username };
+  parentAccount = { ...parentAccount, name: user.username };
+  persistParentAccount();
+  document.querySelector("#parent-name").value = user.username;
+  appShell.hidden = false;
+  authGate.hidden = true;
+  render();
+  if (!readStoredJson("little-lens-profile-setup-complete", false) && !welcomeDialog.open) welcomeDialog.showModal();
+}
+
+async function restoreAuthentication() {
+  setAuthMode("login");
+  const checkingMessage = t("checkingSignIn");
+  authLoading.setAttribute("aria-label", checkingMessage);
+  authLoading.querySelector(".visually-hidden").textContent = checkingMessage;
+  try {
+    const response = await fetch("/api/session", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) throw new Error("Account service is unavailable.");
+    const session = await response.json();
+    if (session.authenticated) enterAuthenticatedApp(session);
+    else {
+      authGate.hidden = false;
+      appShell.hidden = true;
+    }
+  } catch {
+    authGate.hidden = false;
+    appShell.hidden = true;
+    showAuthMessage(t("authServerUnavailable"), true);
+  } finally {
+    authLoading.hidden = true;
+  }
+  applyTranslations(authGate);
+}
+
+async function handleAuthentication(form, endpoint) {
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  showAuthMessage("");
+  try {
+    const payload = Object.fromEntries(new FormData(form).entries());
+    const user = await postAuthRequest(endpoint, payload);
+    form.reset();
+    enterAuthenticatedApp(user);
+  } catch (error) {
+    showAuthMessage(error.message || t("authServerUnavailable"), true);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+  button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
+});
+loginForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleAuthentication(loginForm, "/api/login");
+});
+signupForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleAuthentication(signupForm, "/api/signup");
+});
+restoreAuthentication();
 
 const results = document.querySelector("#results");
 const searchInput = document.querySelector("#search-input");
@@ -864,6 +1048,7 @@ function getVisibleTitles(correctedTitles = []) {
   const query = state.query.trim().toLowerCase();
   const queryTokens = normalizeSearchTokens(query);
   const normalizedQuery = queryTokens.join(" ");
+  const searchIgnoresProfileFilters = state.view === "discover" && Boolean(query);
   const profile = getActiveProfile();
   const savedTitleKeys = getSavedTitles(profile);
   const correctedTitleSet = new Set(correctedTitles);
@@ -880,8 +1065,8 @@ function getVisibleTitles(correctedTitles = []) {
   return titles.filter((item) => {
     const matchesType = state.type === "all" || item.type === state.type;
     const age = getAgeInfo(item).age;
-    const matchesAge = age === null || age <= getAgeLimit();
-    const matchesAvoid = !item.tags.some((tag) => profile.avoid.includes(tag));
+    const matchesAge = searchIgnoresProfileFilters || age === null || age <= getAgeLimit();
+    const matchesAvoid = searchIgnoresProfileFilters || !(item.tags || []).some((tag) => profile.avoid.includes(tag));
     const matchesSaved = state.view !== "saved" || savedTitleKeys.has(titleKey(item));
     const matchesQuery = !query || itemSearchText(item).includes(query) || correctedTitleSet.has(item.title);
     return matchesType && matchesAge && matchesAvoid && matchesSaved && matchesQuery;
@@ -907,9 +1092,25 @@ function getCardPreviewCues(item) {
   };
 }
 
+function getSearchFitWarning(item) {
+  if (state.view !== "discover" || !state.query.trim()) return null;
+  const profile = getActiveProfile();
+  const reasons = [];
+  const age = getAgeInfo(item).age;
+  if (age !== null && age > profile.age) {
+    reasons.push(t("searchAgeMismatch", { age, profileAge: profile.age }));
+  }
+  const avoidedThemes = (item.tags || []).filter((tag) => profile.avoid.includes(tag));
+  if (avoidedThemes.length) {
+    reasons.push(t("searchSensitivityMismatch", { themes: avoidedThemes.map(localizeTerm).join(", ") }));
+  }
+  return reasons.length ? t("searchNotFit", { name: profile.name, reasons: reasons.join(currentLanguage === "el" ? " και " : " and ") }) : null;
+}
+
 function cardTemplate(item, index) {
   const key = titleKey(item);
   const isSaved = getSavedTitles().has(key);
+  const searchFitWarning = getSearchFitWarning(item);
   const ageInfo = getAgeInfo(item);
   const previewCues = getCardPreviewCues(item);
   const tags = [
@@ -919,8 +1120,9 @@ function cardTemplate(item, index) {
   const ageText = ageInfo.age === null ? "—" : ageInfo.age === 0 ? t("allAges") : `${ageInfo.age}+`;
   const ageBadgeLabel = ageInfo.age === null ? t("ageNeedsResearch") : ageInfo.isEstimated ? t("estimatedAge", { age: ageInfo.age }) : t("officialAge", { rating: ageInfo.officialRating.label, age: ageInfo.age });
   const ageBadge = `<span class="age-badge${ageInfo.isEstimated ? " age-provisional" : ""}" aria-label="${ageBadgeLabel} ${escapeHtml(item.title)}"><strong>${ageText}</strong><small>${ageInfo.age === null ? t("researchLabel") : ageInfo.isEstimated ? t("estimatedAgeLabel") : escapeHtml(ageInfo.officialRating.label)}</small></span>`;
-  return `<article class="title-card" style="--cover:${item.color || typeColors[item.type]};animation-delay:${Math.min(index * 30, 180)}ms">
+  return `<article class="title-card${searchFitWarning ? " has-search-warning" : ""}" style="--cover:${item.color || typeColors[item.type]};animation-delay:${Math.min(index * 30, 180)}ms">
     <button class="card-open" type="button" data-details="${escapeHtml(key)}" aria-label="${t("showRatingReasons", { title: escapeHtml(item.title) })}"></button>
+    ${searchFitWarning ? `<div class="search-fit-warning" role="note">${escapeHtml(searchFitWarning)}</div>` : ""}
     <div class="cover${item.type === "creator" ? " creator-avatar" : ""}" data-artwork="${escapeHtml(key)}" aria-hidden="true"><img class="cover-image" alt="" loading="lazy" decoding="async"><span class="cover-symbol">${typeIcons[item.type]}</span><span class="cover-mark">${escapeHtml(item.mark || item.title.slice(0, 1))}</span><span class="cover-title">${escapeHtml(item.title)}</span></div>
     <div class="title-copy"><p class="type-label">${typeIcons[item.type]} &nbsp;${typeNames[item.type]}</p><h3>${escapeHtml(item.title)}</h3><p class="publisher">${escapeHtml(item.maker)}</p><div class="tags">${tags}</div></div>
     <div class="card-side">${ageBadge}<button class="save-button${isSaved ? " saved" : ""}" type="button" data-save="${escapeHtml(key)}" aria-label="${isSaved ? t("remove") : t("save")} ${escapeHtml(item.title)}" aria-pressed="${isSaved}">${isSaved ? "♥" : "♡"}</button></div>
@@ -1207,12 +1409,13 @@ function render() {
   const pageTitles = visibleTitles.slice(startIndex, startIndex + pageSize);
   const profile = getActiveProfile();
   const query = state.query.trim().toLowerCase();
-  const filterSummary = t("searchAgeSummary", { age: getAgeLimit() });
-  const preferenceSummary = profile.genres.length ? t("prioritizeSummary", { genres: profile.genres.map(localizeTerm).join(", ") }) : "";
-  const avoidSummary = profile.avoid.length ? t("avoidSummary", { themes: profile.avoid.map(localizeTerm).join(", ") }) : "";
-  const learningSummary = profile.likes.length || profile.searches.length
+  const isCatalogSearch = state.view === "discover" && Boolean(state.query.trim());
+  const filterSummary = isCatalogSearch ? "" : t("searchAgeSummary", { age: getAgeLimit() });
+  const preferenceSummary = !isCatalogSearch && profile.genres.length ? t("prioritizeSummary", { genres: profile.genres.map(localizeTerm).join(", ") }) : "";
+  const avoidSummary = !isCatalogSearch && profile.avoid.length ? t("avoidSummary", { themes: profile.avoid.map(localizeTerm).join(", ") }) : "";
+  const learningSummary = !isCatalogSearch && (profile.likes.length || profile.searches.length)
     ? t("learningSummary", { likes: profile.likes.length, titleWord: currentLanguage === "el" ? "τίτλους" : "titles", searches: profile.searches.length, searchWord: currentLanguage === "el" ? "αναζητήσεις" : "searches" })
-    : t("learningEmpty");
+    : isCatalogSearch ? "" : t("learningEmpty");
   renderProfileControls();
   recommendationsContainer.innerHTML = state.view === "discover" && !state.query.trim() ? renderRecommendedSection() : "";
 
@@ -1221,6 +1424,8 @@ function render() {
   }
 
   if (state.view === "profile") {
+    const avatarLabels = currentLanguage === "el" ? profileAvatarLabelsEl : profileAvatarLabels;
+    const parentLabels = currentLanguage === "el" ? parentAvatarLabelsEl : parentAvatarLabels;
     const profileAccounts = profiles.map((member) => {
       const isActive = member.id === activeProfileId;
       const avatar = member.avatar || defaultProfile.avatar;
@@ -1232,7 +1437,7 @@ function render() {
         </button>
         <div class="child-avatar-controls">
           <button type="button" class="profile-panel-button" data-child-avatar-toggle aria-expanded="false">Edit avatar</button>
-          <div class="child-avatar-picker" role="group" aria-label="Choose ${escapeHtml(member.name)}'s avatar" hidden>${profileAvatarOptions.map((option, index) => `<button type="button" class="avatar-option${avatar === option ? " selected" : ""}" data-child-avatar-profile="${escapeHtml(member.id)}" data-child-avatar="${escapeHtml(option)}" aria-label="${profileAvatarLabels[index]}" aria-pressed="${avatar === option}">${escapeHtml(option)}</button>`).join("")}</div>
+          <div class="child-avatar-picker" role="group" aria-label="${t("childAvatarLabel", { name: escapeHtml(member.name) })}" hidden>${profileAvatarOptions.map((option, index) => `<button type="button" class="avatar-option${avatar === option ? " selected" : ""}" data-child-avatar-profile="${escapeHtml(member.id)}" data-child-avatar="${escapeHtml(option)}" aria-label="${escapeHtml(avatarLabels[index])}" aria-pressed="${avatar === option}">${escapeHtml(option)}</button>`).join("")}</div>
         </div>
       </div>`;
     }).join("");
@@ -1250,12 +1455,12 @@ function render() {
         <div class="profile-summary-identity">
           <span class="profile-summary-avatar" aria-hidden="true">${escapeHtml(getParentAvatar())}</span>
           <div>
-            <p class="eyebrow">PARENT ACCOUNT</p>
+            <p class="eyebrow">${t("parentAccountHeading")}</p>
             <h3>${escapeHtml(getParentName())}</h3>
-            <p class="profile-summary-meta">Child profile: ${escapeHtml(profile.name)} • ${t("profileAgeSummary", { age: profile.age, saved: profile.likes.length, likes: profile.likes.length })}</p>
+            <p class="profile-summary-meta">${t("childProfileLabel")} ${escapeHtml(profile.name)} • ${t("profileAgeSummary", { age: profile.age, saved: profile.likes.length, likes: profile.likes.length })}</p>
             <div class="parent-avatar-controls">
-              <button type="button" id="parent-avatar-edit-button" class="profile-panel-button" aria-expanded="false" aria-controls="parent-avatar-picker">Edit avatar</button>
-              <div id="parent-avatar-picker" class="parent-avatar-picker" role="group" aria-label="Choose parent avatar" hidden>${parentAvatarOptions.map((avatar, index) => `<button type="button" class="avatar-option${getParentAvatar() === avatar ? " selected" : ""}" data-parent-avatar="${escapeHtml(avatar)}" aria-label="${parentAvatarLabels[index]}" aria-pressed="${getParentAvatar() === avatar}">${escapeHtml(avatar)}</button>`).join("")}</div>
+              <button type="button" id="parent-avatar-edit-button" class="profile-panel-button" aria-expanded="false" aria-controls="parent-avatar-picker">${t("editAvatar")}</button>
+              <div id="parent-avatar-picker" class="parent-avatar-picker" role="group" aria-label="${t("parentAvatarLabel")}" hidden>${parentAvatarOptions.map((avatar, index) => `<button type="button" class="avatar-option${getParentAvatar() === avatar ? " selected" : ""}" data-parent-avatar="${escapeHtml(avatar)}" aria-label="${escapeHtml(parentLabels[index])}" aria-pressed="${getParentAvatar() === avatar}">${escapeHtml(avatar)}</button>`).join("")}</div>
             </div>
           </div>
         </div>
@@ -1263,6 +1468,7 @@ function render() {
           <div class="profile-stat"><span>Saved</span><strong>${profile.likes.length}</strong></div>
           <div class="profile-stat"><span>Profiles</span><strong>${profiles.length}</strong></div>
           <div class="profile-stat"><span>Avoid</span><strong>${profile.avoid.length}</strong></div>
+          <button type="button" class="logout-button" data-logout>${t("authLogOut")}</button>
         </div>
       </section>
       <div class="profile-grid">
@@ -1282,7 +1488,7 @@ function render() {
           <ul class="profile-list-compact">${recentSearches}</ul>
         </section>
         <section class="profile-panel profile-panel-wide">
-          <div class="profile-panel-header"><h4>My child's profile</h4><button type="button" id="profile-panel-manage-button" class="profile-panel-button">Manage</button></div>
+          <div class="profile-panel-header"><h4>${t("childProfileHeading")}</h4><button type="button" id="profile-panel-manage-button" class="profile-panel-button">${t("manage")}</button></div>
           <div class="profile-account-grid">${profileAccounts}</div>
         </section>
       </div>
@@ -1330,7 +1536,10 @@ function render() {
 
   const contextCount = t("searchResultIntro", { count: visibleTitles.length, guideWord: visibleTitles.length === 1 ? t("guideLabel") : t("guidesLabel"), name: escapeHtml(state.query.trim() || profile.name) });
   const suggestionLabel = typoSuggestions.length ? `<span class="did-you-mean">${currentLanguage === "el" ? "Μήπως εννοείτε:" : "Did you mean:"} ${typoSuggestions.map((title) => `<button type="button" data-search-suggestion="${escapeHtml(title)}">${escapeHtml(title)}</button>`).join(" ")}</span>` : "";
-  searchContext.innerHTML = `<span class="context-label">${state.query.trim() ? t("youSearched") : t("picksFor")}</span><strong>${escapeHtml(state.query.trim() || profile.name)}</strong><span>${contextCount} ${filterSummary}.${preferenceSummary}${avoidSummary}${learningSummary} ${t("searchContext")}</span>${suggestionLabel}`;
+  const contextDetails = isCatalogSearch
+    ? t("searchProfileNotice")
+    : `${filterSummary}.${preferenceSummary}${avoidSummary}${learningSummary} ${t("searchContext")}`;
+  searchContext.innerHTML = `<span class="context-label">${state.query.trim() ? t("youSearched") : t("picksFor")}</span><strong>${escapeHtml(state.query.trim() || profile.name)}</strong><span>${contextCount} ${contextDetails}</span>${suggestionLabel}`;
   document.querySelector("#breadcrumb-current").textContent = state.view === "saved" ? "SAVED" : "DISCOVER";
   document.querySelector("#page-title").innerHTML = state.view === "saved" ? 'Your family\'s<br /><span>shortlist.</span>' : `A clearer way<br />to <span>choose.</span>`;
   document.querySelector("#results-kicker").textContent = state.view === "saved" ? "KEPT CLOSE FOR LATER" : state.query ? "HERE'S WHAT WE FOUND" : `PERSONALIZED FOR ${profile.name.toUpperCase()}`;
@@ -1442,10 +1651,13 @@ function renderProfileEditor(profile) {
   form.reset();
   const parentNameInput = document.querySelector("#parent-name");
   parentNameInput.value = getParentName();
+  parentNameInput.readOnly = Boolean(authenticatedUser);
+  parentNameInput.placeholder = t("sampleParentName");
   document.querySelector("#profile-name").value = profile?.name || "";
   document.querySelector("#profile-age").value = profile?.age || 8;
   const selectedAvatar = profile?.avatar || defaultProfile.avatar;
-  document.querySelector("#avatar-options").innerHTML = profileAvatarOptions.map((avatar) => `<label class="avatar-option${selectedAvatar === avatar ? " selected" : ""}"><input type="radio" name="avatar" value="${escapeHtml(avatar)}" ${selectedAvatar === avatar ? "checked" : ""}><span aria-hidden="true">${escapeHtml(avatar)}</span></label>`).join("");
+  const avatarLabels = currentLanguage === "el" ? profileAvatarLabelsEl : profileAvatarLabels;
+  document.querySelector("#avatar-options").innerHTML = profileAvatarOptions.map((avatar, index) => `<label class="avatar-option${selectedAvatar === avatar ? " selected" : ""}"><input type="radio" name="avatar" value="${escapeHtml(avatar)}" aria-label="${escapeHtml(avatarLabels[index])}" ${selectedAvatar === avatar ? "checked" : ""}><span aria-hidden="true">${escapeHtml(avatar)}</span></label>`).join("");
   document.querySelector("#genre-options").innerHTML = Object.keys(genreOptions).map((genre) => `<label class="preference-option"><input type="checkbox" name="genres" value="${escapeHtml(genre)}"${profile?.genres.includes(genre) ? " checked" : ""}><span>${escapeHtml(localizeTerm(genre))}</span></label>`).join("");
   document.querySelector("#avoid-options").innerHTML = Object.entries(avoidThemeGroups).map(([group, themes]) => {
     const options = themes.map((theme) => `<label class="preference-option"><input type="checkbox" name="avoid" value="${escapeHtml(theme)}"${profile?.avoid.includes(theme) ? " checked" : ""}><span>${escapeHtml(localizeTerm(theme))}</span></label>`).join("");
@@ -1491,6 +1703,7 @@ document.querySelector("#profile-select").addEventListener("change", (event) => 
 });
 
 document.querySelector("#parent-name").addEventListener("input", (event) => {
+  if (authenticatedUser) return;
   const nextName = String(event.target.value || "").trim();
   parentAccount = {
     ...parentAccount,
@@ -1500,7 +1713,6 @@ document.querySelector("#parent-name").addEventListener("input", (event) => {
   persistParentAccount();
 });
 
-document.querySelector("#profile-edit-button").addEventListener("click", () => openProfileDialog());
 document.querySelector("#profile-manage-button").addEventListener("click", () => openProfileDialog());
 document.querySelector("#add-profile-button").addEventListener("click", () => renderProfileEditor(null));
 document.querySelector("#profile-list").addEventListener("click", (event) => {
@@ -1513,7 +1725,7 @@ document.querySelector("#profile-form").addEventListener("submit", (event) => {
   event.preventDefault();
   parentAccount = {
     ...parentAccount,
-    name: document.querySelector("#parent-name").value.trim() || defaultParentAccount.name,
+    name: authenticatedUser?.username || document.querySelector("#parent-name").value.trim() || defaultParentAccount.name,
   };
   persistParentAccount();
   const selectedAvatar = [...document.querySelectorAll("input[name='avatar']")].find((input) => input.checked)?.value || defaultProfile.avatar;
@@ -1534,6 +1746,22 @@ document.querySelector("#profile-form").addEventListener("submit", (event) => {
   localStorage.setItem("little-lens-profile-setup-complete", JSON.stringify(true));
   profileDialog.close();
   render();
+});
+
+results.addEventListener("click", async (event) => {
+  if (!event.target.closest("[data-logout]")) return;
+  try {
+    await postAuthRequest("/api/logout");
+    authenticatedUser = null;
+    appShell.hidden = true;
+    authGate.hidden = false;
+    loginForm.reset();
+    signupForm.reset();
+    setAuthMode("login");
+    showAuthMessage(t("authLoggedOut"));
+  } catch (error) {
+    window.alert(error.message || t("authServerUnavailable"));
+  }
 });
 
 document.querySelector("#delete-profile-button").addEventListener("click", () => {
@@ -1820,7 +2048,6 @@ renderProfileControls();
 renderProfileEditor(getActiveProfile());
 document.querySelector("#profile-form").reset();
 render();
-if (!readStoredJson("little-lens-profile-setup-complete", false)) welcomeDialog.showModal();
 
 Promise.all([
   fetch("catalog-review.json").then((response) => {

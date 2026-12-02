@@ -1,0 +1,126 @@
+import http.cookiejar
+import importlib.util
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+from unittest.mock import patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("littlelens_server", ROOT / "server.py")
+server_module = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(server_module)
+
+
+class AuthenticationApiTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.environment = patch.dict(os.environ, {"LITTLELENS_DB_PATH": str(Path(self.temp_dir.name) / "accounts.sqlite3")})
+        self.environment.start()
+        server_module.AUTH_ATTEMPTS.clear()
+        server_module.initialize_database()
+        self.server = server_module.ThreadingHTTPServer(("127.0.0.1", 0), server_module.AuthHandler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base_url = f"http://127.0.0.1:{self.server.server_port}"
+        self.cookies = http.cookiejar.CookieJar()
+        self.client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies))
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+        self.environment.stop()
+        self.temp_dir.cleanup()
+
+    def request(self, path, payload=None, method=None):
+        data = json.dumps(payload).encode() if payload is not None else None
+        request = urllib.request.Request(
+            self.base_url + path,
+            data=data,
+            method=method,
+            headers={"Content-Type": "application/json"} if data is not None else {},
+        )
+        try:
+            response = self.client.open(request)
+        except urllib.error.HTTPError as error:
+            response = error
+        return response.status, json.loads(response.read())
+
+    def test_signup_persists_account_and_logout_revokes_session(self):
+        status, response = self.request("/api/signup", {
+            "username": "Parent.One",
+            "email": "parent@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        self.assertEqual(status, 201)
+        self.assertEqual(response, {"authenticated": True, "username": "Parent.One"})
+        self.assertTrue(any(cookie.name == server_module.SESSION_COOKIE for cookie in self.cookies))
+
+        with server_module.database_connection() as connection:
+            user = connection.execute("SELECT username, email, password_salt, password_hash FROM users").fetchone()
+        self.assertEqual(user["username"], "Parent.One")
+        self.assertEqual(user["email"], "parent@example.com")
+        self.assertNotEqual(user["password_hash"], b"a-secure-family-passphrase")
+        self.assertEqual(self.request("/api/session")[1]["username"], "Parent.One")
+
+        status, _ = self.request("/api/logout", method="POST")
+        self.assertEqual(status, 200)
+        self.assertFalse(self.request("/api/session")[1]["authenticated"])
+
+    def test_auth_screen_is_first_and_database_path_is_not_public(self):
+        response = self.client.open(self.base_url + "/")
+        page = response.read().decode("utf-8")
+        self.assertIn('id="auth-gate"', page)
+        self.assertIn('id="login-form"', page)
+        self.assertIn('id="signup-form"', page)
+        self.assertIn('class="app-shell" hidden', page)
+        self.assertLess(page.index('id="auth-gate"'), page.index('class="app-shell" hidden'))
+
+        private_database = ROOT / "tests" / "accounts.sqlite3"
+        with patch.dict(os.environ, {"LITTLELENS_DB_PATH": str(private_database)}):
+            request = urllib.request.Request(self.base_url + "/tests/accounts.sqlite3")
+            try:
+                self.client.open(request)
+            except urllib.error.HTTPError as error:
+                self.assertEqual(error.code, 404)
+                error.close()
+            else:
+                self.fail("The account database must not be served as a static file.")
+
+    def test_login_checks_password_and_signup_rejects_duplicate_username(self):
+        self.request("/api/signup", {
+            "username": "Parent.One",
+            "email": "parent@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        duplicate_status, _ = self.request("/api/signup", {
+            "username": "parent.one",
+            "email": "other@example.com",
+            "password": "another-secure-passphrase",
+        })
+        self.assertEqual(duplicate_status, 409)
+
+        self.request("/api/logout", method="POST")
+        login_status, user = self.request("/api/login", {
+            "username": "PARENT.ONE",
+            "password": "a-secure-family-passphrase",
+        })
+        self.assertEqual(login_status, 200)
+        self.assertEqual(user["username"], "Parent.One")
+
+        self.request("/api/logout", method="POST")
+        wrong_password_status, _ = self.request("/api/login", {
+            "username": "Parent.One",
+            "password": "not-the-right-password",
+        })
+        self.assertEqual(wrong_password_status, 401)
+
+
+if __name__ == "__main__":
+    unittest.main()

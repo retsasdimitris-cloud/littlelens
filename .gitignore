@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+/littlelens.sqlite3
+/littlelens.sqlite3-shm
+/littlelens.sqlite3-wal

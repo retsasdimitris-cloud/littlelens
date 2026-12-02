@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+import hashlib
+import hmac
+import http.cookies
+import json
+import os
+import re
+import secrets
+import sqlite3
+import time
+from contextlib import contextmanager
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+ROOT = Path(__file__).resolve().parent
+SESSION_COOKIE = "littlelens_session"
+SESSION_MAX_AGE = 60 * 60 * 24 * 7
+PASSWORD_SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32, "maxmem": 64 * 1024 * 1024}
+USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{2,31}$")
+EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+AUTH_ATTEMPTS = {}
+DB_SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    password_salt BLOB NOT NULL,
+    password_hash BLOB NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+"""
+
+
+def database_path():
+    default_path = Path.home() / ".local" / "share" / "littlelens" / "littlelens.sqlite3"
+    return Path(os.environ.get("LITTLELENS_DB_PATH", default_path)).resolve()
+
+
+def connect_database():
+    path = database_path()
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    connection = sqlite3.connect(path, timeout=10)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+
+@contextmanager
+def database_connection():
+    connection = connect_database()
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def initialize_database():
+    with database_connection() as connection:
+        connection.executescript(DB_SCHEMA)
+    database_path().chmod(0o600)
+
+
+def hash_password(password, salt):
+    return hashlib.scrypt(password.encode("utf-8"), salt=salt, **PASSWORD_SCRYPT)
+
+
+class AuthHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        super().end_headers()
+
+    def translate_path(self, path):
+        requested_path = Path(super().translate_path(path)).resolve()
+        db_path = database_path()
+        protected_paths = {
+            db_path,
+            db_path.with_name(db_path.name + "-journal"),
+            db_path.with_name(db_path.name + "-shm"),
+            db_path.with_name(db_path.name + "-wal"),
+        }
+        if requested_path in protected_paths or (requested_path == db_path.parent and requested_path != ROOT):
+            return str(ROOT / "__private_database__")
+        return str(requested_path)
+
+    def send_json(self, status, payload, extra_headers=()):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for name, value in extra_headers:
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json(self):
+        if self.headers.get_content_type() != "application/json":
+            raise ValueError("Send account details as JSON.")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as error:
+            raise ValueError("Invalid request body.") from error
+        if length < 1 or length > 8192:
+            raise ValueError("Invalid request body.")
+        try:
+            payload = json.loads(self.rfile.read(length))
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ValueError("Invalid request body.") from error
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid request body.")
+        return payload
+
+    def request_is_same_origin(self):
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        parsed_origin = urlsplit(origin)
+        return parsed_origin.scheme in {"http", "https"} and parsed_origin.netloc == self.headers.get("Host")
+
+    def client_session(self):
+        cookie = http.cookies.SimpleCookie()
+        try:
+            cookie.load(self.headers.get("Cookie", ""))
+        except http.cookies.CookieError:
+            return None
+        morsel = cookie.get(SESSION_COOKIE)
+        if morsel is None:
+            return None
+        token_hash = hashlib.sha256(morsel.value.encode("ascii", errors="ignore")).hexdigest()
+        with database_connection() as connection:
+            return connection.execute(
+                """SELECT users.id, users.username
+                   FROM sessions JOIN users ON users.id = sessions.user_id
+                   WHERE sessions.token_hash = ? AND sessions.expires_at > ?""",
+                (token_hash, int(time.time())),
+            ).fetchone()
+
+    def make_session(self, user_id):
+        token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(token.encode("ascii")).hexdigest()
+        expires_at = int(time.time()) + SESSION_MAX_AGE
+        with database_connection() as connection:
+            connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (int(time.time()),))
+            connection.execute(
+                "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
+                (token_hash, user_id, expires_at),
+            )
+        cookie = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_MAX_AGE}"
+        if os.environ.get("LITTLELENS_COOKIE_SECURE") == "1":
+            cookie += "; Secure"
+        return cookie
+
+    def auth_rate_limited(self):
+        now = time.monotonic()
+        address = self.client_address[0]
+        recent = [attempt for attempt in AUTH_ATTEMPTS.get(address, []) if now - attempt < 600]
+        AUTH_ATTEMPTS[address] = recent
+        if len(recent) >= 10:
+            return True
+        recent.append(now)
+        return False
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/api/session":
+            user = self.client_session()
+            self.send_json(200, {"authenticated": bool(user), "username": user["username"] if user else None})
+            return
+        if path.startswith("/api/"):
+            self.send_json(404, {"error": "Not found."})
+            return
+        super().do_GET()
+
+    def do_POST(self):
+        path = urlsplit(self.path).path
+        if path not in {"/api/signup", "/api/login", "/api/logout"}:
+            self.send_json(404, {"error": "Not found."})
+            return
+        if not self.request_is_same_origin():
+            self.send_json(403, {"error": "Request origin was rejected."})
+            return
+        if path == "/api/logout":
+            cookie = http.cookies.SimpleCookie()
+            try:
+                cookie.load(self.headers.get("Cookie", ""))
+            except http.cookies.CookieError:
+                pass
+            morsel = cookie.get(SESSION_COOKIE)
+            if morsel:
+                token_hash = hashlib.sha256(morsel.value.encode("ascii", errors="ignore")).hexdigest()
+                with database_connection() as connection:
+                    connection.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+            self.send_json(
+                200,
+                {"authenticated": False},
+                [(
+                    "Set-Cookie",
+                    f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+                    + ("; Secure" if os.environ.get("LITTLELENS_COOKIE_SECURE") == "1" else ""),
+                )],
+            )
+            return
+        if self.auth_rate_limited():
+            self.send_json(429, {"error": "Too many attempts. Please wait a few minutes and try again."})
+            return
+        try:
+            payload = self.read_json()
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+            return
+
+        if path == "/api/signup":
+            username = str(payload.get("username", "")).strip()
+            email = str(payload.get("email", "")).strip().lower()
+            password = str(payload.get("password", ""))
+            if not USERNAME_PATTERN.fullmatch(username):
+                self.send_json(400, {"error": "Username must be 3–32 characters and use letters, numbers, dots, underscores, or hyphens."})
+                return
+            if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
+                self.send_json(400, {"error": "Enter a valid email address."})
+                return
+            if len(password) < 12 or len(password) > 256:
+                self.send_json(400, {"error": "Password must be between 12 and 256 characters."})
+                return
+            salt = secrets.token_bytes(16)
+            password_hash = hash_password(password, salt)
+            try:
+                with database_connection() as connection:
+                    cursor = connection.execute(
+                        "INSERT INTO users (username, email, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                        (username, email, salt, password_hash, int(time.time())),
+                    )
+                    user_id = cursor.lastrowid
+            except sqlite3.IntegrityError:
+                self.send_json(409, {"error": "That username or email is already registered."})
+                return
+            self.send_json(201, {"authenticated": True, "username": username}, [("Set-Cookie", self.make_session(user_id))])
+            return
+
+        username = str(payload.get("username", "")).strip()
+        password = str(payload.get("password", ""))
+        if len(username) > 254 or len(password) > 256:
+            self.send_json(400, {"error": "Invalid username or password."})
+            return
+        with database_connection() as connection:
+            user = connection.execute(
+                "SELECT id, username, password_salt, password_hash FROM users WHERE username = ? COLLATE NOCASE",
+                (username,),
+            ).fetchone()
+        salt = user["password_salt"] if user else bytes(16)
+        expected_hash = user["password_hash"] if user else bytes(PASSWORD_SCRYPT["dklen"])
+        password_matches = hmac.compare_digest(hash_password(password, salt), expected_hash)
+        if not user or not password_matches:
+            self.send_json(401, {"error": "Username or password is incorrect."})
+            return
+        self.send_json(200, {"authenticated": True, "username": user["username"]}, [("Set-Cookie", self.make_session(user["id"]))])
+
+
+def main():
+    initialize_database()
+    host = os.environ.get("LITTLELENS_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "8080"))
+    server = ThreadingHTTPServer((host, port), AuthHandler)
+    print(f"Little Lens listening on http://{host}:{port}", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopping Little Lens.", flush=True)
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

@@ -9,11 +9,50 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261105-welcome-3d-flip" />
-    <script src="app.js?v=20261105-welcome-until-setup" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261202-session-check" />
+    <script src="app.js?v=20261202-session-check" defer></script>
   </head>
   <body>
-    <div class="app-shell">
+    <main id="auth-loading" class="auth-loading" aria-label="Checking your sign-in">
+      <span class="auth-loading-mark" aria-hidden="true">✳</span>
+      <span class="visually-hidden">Checking your sign-in</span>
+    </main>
+    <main id="auth-gate" class="auth-gate" hidden>
+      <section class="auth-card" aria-labelledby="auth-title">
+        <div class="auth-card-top">
+          <a class="brand auth-brand" href="#" aria-label="Little Lens">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 9.5 16 5l12 4.5v13L16 27 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="m16 10.8 1.6 3.7 3.6 1.5-3.6 1.5-1.6 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="currentColor"/></svg></span>
+            <span class="brand-name">little<span>lens</span></span>
+          </a>
+          <div class="language-switch" role="group" aria-label="Language">
+            <button class="language-option is-active" type="button" data-language="en" aria-label="English" title="English" aria-pressed="true"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#244477"/><path d="M0 0 24 16M24 0 0 16" stroke="#fff" stroke-width="4"/><path d="M0 0 24 16M24 0 0 16" stroke="#c93b4b" stroke-width="1.5"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="6"/><path d="M12 0v16M0 8h24" stroke="#c93b4b" stroke-width="2.5"/></svg></button>
+            <button class="language-option" type="button" data-language="el" aria-label="Ελληνικά" title="Ελληνικά" aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#1764a5"/><path d="M0 3h24M0 6h24M0 9h24M0 12h24M0 15h24" stroke="#fff" stroke-width="1.5"/><path d="M0 0h9v9H0Z" fill="#1764a5"/><path d="M4.5 0v9M0 4.5h9" stroke="#fff" stroke-width="2"/></svg></button>
+          </div>
+        </div>
+        <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="authEyebrow">YOUR FAMILY, THROUGH YOUR LENS</span></p>
+        <h1 id="auth-title" data-i18n="authLoginTitle">Welcome back.</h1>
+        <p class="auth-intro" data-i18n="authIntro">Sign in or create an account to continue to Little Lens.</p>
+        <div class="auth-mode-switch" role="group" aria-label="Account access">
+          <button type="button" class="auth-mode-button active" data-auth-mode="login" aria-pressed="true" data-i18n="authLoginTab">Log in</button>
+          <button type="button" class="auth-mode-button" data-auth-mode="signup" aria-pressed="false" data-i18n="authSignupTab">Sign up</button>
+        </div>
+        <form id="login-form" class="auth-form">
+          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required maxlength="32" /></label>
+          <label><span data-i18n="authPassword">Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="256" /></label>
+          <button class="auth-submit" type="submit" data-i18n="authLoginSubmit">Log in</button>
+        </form>
+        <form id="signup-form" class="auth-form" hidden>
+          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,31}" /></label>
+          <label><span data-i18n="authEmail">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+          <label><span data-i18n="authPassword">Password</span><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" /></label>
+          <p class="auth-password-hint" data-i18n="authPasswordHint">Use at least 12 characters.</p>
+          <button class="auth-submit" type="submit" data-i18n="authSignupSubmit">Create account</button>
+        </form>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <p class="auth-privacy-note" data-i18n="authPrivacy">Your account is stored securely on this app's server.</p>
+      </section>
+    </main>
+    <div class="app-shell" hidden>
       <aside class="sidebar" aria-label="Main navigation">
         <a class="brand" href="#home" aria-label="Little Lens home">
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 9.5 16 5l12 4.5v13L16 27 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="m16 10.8 1.6 3.7 3.6 1.5-3.6 1.5-1.6 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="currentColor"/></svg></span>
@@ -50,7 +89,7 @@
 
         <section class="profile-bar" aria-label="Child profile">
           <label for="profile-select"><span>SHOWING PICKS FOR</span><select id="profile-select" aria-label="Choose a child profile"></select></label>
-          <div class="profile-actions"><button id="profile-edit-button" type="button">Preferences</button><button id="profile-manage-button" type="button">Manage profiles</button></div>
+          <div class="profile-actions"><button id="profile-manage-button" type="button">Manage profiles</button></div>
         </section>
 
         <section class="welcome-row" aria-labelledby="page-title">
@@ -141,7 +180,7 @@
         </aside>
         <form id="profile-form" class="profile-form">
           <div class="profile-basics">
-            <label>Parent account name<input id="parent-name" name="parent-name" maxlength="40" placeholder="e.g. Sam Taylor" /></label>
+            <label>Parent account username<input id="parent-name" name="parent-name" maxlength="40" placeholder="e.g. Sam Taylor" readonly /></label>
             <label>Child's name<input id="profile-name" name="name" maxlength="32" required placeholder="e.g. Alex" /></label>
             <label>Age<input id="profile-age" name="age" type="number" min="2" max="18" required /></label>
           </div>
