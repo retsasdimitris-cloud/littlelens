@@ -71,6 +71,422 @@ const curatedTitles = [
   { title: "MrBeast", type: "creator", maker: "YouTube · Challenges and entertainment", age: 13, rating: "Not officially rated", tags: ["Competition", "Sponsored segments", "Varies by upload"], color: "#6483a1", mark: "M" },
 ];
 
+const curatedWatchPlatforms = {
+  "Toy Story": "Disney+",
+  "Toy Story 2": "Disney+",
+  "Toy Story 3": "Disney+",
+  "Toy Story 4": "Disney+",
+  "Finding Nemo": "Disney+",
+  "Finding Dory": "Disney+",
+  "Monsters, Inc.": "Disney+",
+  "Monsters University": "Disney+",
+  "Inside Out": "Disney+",
+  "Inside Out 2": "Disney+",
+  "Up": "Disney+",
+  "WALL-E": "Disney+",
+  "Ratatouille": "Disney+",
+  "Cars": "Disney+",
+  "Cars 2": "Disney+",
+  "Cars 3": "Disney+",
+  "The Incredibles": "Disney+",
+  "Incredibles 2": "Disney+",
+  "Coco": "Disney+",
+  "Luca": "Disney+",
+  "Turning Red": "Disney+",
+  "Elemental": "Disney+",
+  "Soul": "Disney+",
+  "Onward": "Disney+",
+  "A Bug's Life": "Disney+",
+  "The Good Dinosaur": "Disney+",
+  "Brave": "Disney+",
+  "Frozen": "Disney+",
+  "Frozen II": "Disney+",
+  "Tangled": "Disney+",
+  "Moana": "Disney+",
+  "Moana 2": "Disney+",
+  "Encanto": "Disney+",
+  "Zootopia": "Disney+",
+  "Zootopia 2": "Disney+",
+  "The Lion King (1994)": "Disney+",
+  "The Lion King (2019)": "Disney+",
+  "Aladdin (1992)": "Disney+",
+  "Aladdin (2019)": "Disney+",
+  "Beauty and the Beast (1991)": "Disney+",
+  "Beauty and the Beast (2017)": "Disney+",
+  "The Little Mermaid (1989)": "Disney+",
+  "The Little Mermaid (2023)": "Disney+",
+  "Mulan (1998)": "Disney+",
+  "Mulan (2020)": "Disney+",
+  "Pocahontas": "Disney+",
+  "Hercules": "Disney+",
+  "Tarzan": "Disney+",
+  "Lilo & Stitch": "Disney+",
+  "Stitch! The Movie": "Disney+",
+  "The Princess and the Frog": "Disney+",
+  "Sleeping Beauty": "Disney+",
+  "Cinderella (1950)": "Disney+",
+  "Cinderella (2015)": "Disney+",
+  "Snow White and the Seven Dwarfs": "Disney+",
+  "Peter Pan": "Disney+",
+  "Pinocchio": "Disney+",
+  "Dumbo": "Disney+",
+  "Bambi": "Disney+",
+  "The Jungle Book (1967)": "Disney+",
+  "The Jungle Book (2016)": "Disney+",
+  "Alice in Wonderland (1951)": "Disney+",
+  "Alice in Wonderland (2010)": "Disney+",
+  "The Emperor's New Groove": "Disney+",
+  "The Hunchback of Notre Dame": "Disney+",
+  "Wreck-It Ralph": "Disney+",
+  "Ralph Breaks the Internet": "Disney+",
+  "Big Hero 6": "Disney+",
+  "Meet the Robinsons": "Disney+",
+  "Bolt": "Disney+",
+  "The Nightmare Before Christmas": "Disney+",
+  "The Muppet Movie": "Disney+",
+  "The Muppets": "Disney+",
+  "Shrek": "Netflix, Apple TV Store, Amazon Video",
+  "The Peanuts Movie": "Apple TV Store / Amazon Video",
+  "The SpongeBob SquarePants Movie": "Apple TV Store / Amazon Video",
+  "The SpongeBob Movie: Sponge on the Run": "Apple TV Store / Amazon",
+  "Shrek 2": "Apple TV Store / Amazon Video",
+  "Shrek the Third": "Apple TV Store / Amazon Video",
+  "Shrek Forever After": "Apple TV Store / Amazon Video",
+  "Puss in Boots": "Apple TV Store / Amazon Video",
+  "Puss in Boots: The Last Wish": "Apple TV Store / Amazon Video",
+  "Kung Fu Panda": "Apple TV Store / Amazon Video",
+  "Kung Fu Panda 2": "Apple TV Store / Amazon Video",
+  "Kung Fu Panda 3": "Apple TV Store / Amazon Video",
+  "Kung Fu Panda 4": "Apple TV Store / Amazon Video",
+  "How to Train Your Dragon": "Apple TV Store / Amazon Video",
+  "How to Train Your Dragon 2": "Apple TV Store / Amazon Video",
+  "The Croods": "Apple TV Store / Amazon Video",
+  "The Croods: A New Age": "Apple TV Store / Amazon Video",
+  "Madagascar": "Apple TV Store / Amazon Video",
+  "Madagascar: Escape 2 Africa": "Apple TV Store / Amazon Video",
+  "Madagascar 3: Europe's Most Wanted": "Apple TV Store / Amazon Video",
+  "Penguins of Madagascar": "Apple TV Store / Amazon Video",
+  "Megamind": "Apple TV Store / Amazon Video",
+  "The Boss Baby": "Apple TV Store / Amazon Video",
+  "The Boss Baby: Family Business": "Apple TV Store / Amazon Video",
+  "Trolls": "Apple TV Store / Amazon Video",
+  "Trolls World Tour": "Apple TV Store / Amazon Video",
+  "Trolls Band Together": "Apple TV Store / Amazon Video",
+  "The Bad Guys": "Apple TV Store / Amazon Video",
+  "The Bad Guys 2": "Apple TV Store / Amazon Video",
+  "Despicable Me": "Apple TV Store / Amazon Video",
+  "Despicable Me 2": "Apple TV Store / Amazon Video",
+  "Despicable Me 3": "Apple TV Store / Amazon Video",
+  "Despicable Me 4": "Apple TV Store / Amazon Video",
+  "Minions": "Apple TV Store / Amazon Video",
+  "Minions: The Rise of Gru": "Apple TV Store / Amazon Video",
+  "The Secret Life of Pets": "Apple TV Store / Amazon Video",
+  "The Secret Life of Pets 2": "Apple TV Store / Amazon Video",
+  "Sing": "Apple TV Store / Amazon Video",
+  "Sing 2": "Apple TV Store / Amazon Video",
+  "The Lorax": "Apple TV Store / Amazon Video",
+  "Horton Hears a Who!": "Apple TV Store / Amazon Video",
+  "The Super Mario Bros. Movie": "Apple TV Store / Amazon Video",
+  "The Angry Birds Movie": "Apple TV Store / Amazon Video",
+  "The Angry Birds Movie 2": "Apple TV Store / Amazon Video",
+  "Ferdinand": "Apple TV Store / Amazon Video",
+  "Epic": "Apple TV Store / Amazon Video",
+  "Spirit: Stallion of the Cimarron": "Apple TV Store / Amazon Video",
+  "Spirit Untamed": "Apple TV Store / Amazon Video",
+  "The Prince of Egypt": "Apple TV Store / Amazon Video",
+  "The Road to El Dorado": "Apple TV Store / Amazon Video",
+  "The Lego Movie": "Apple TV Store / Amazon Video",
+  "The Lego Batman Movie": "Apple TV Store / Amazon Video, HBO Max",
+  "The Lego Ninjago Movie": "Apple TV Store / Amazon Video",
+  "Spider-Man: Into the Spider-Verse": "Apple TV Store / Amazon Video",
+  "Spider-Man: Across the Spider-Verse": "Apple TV Store / Amazon Video",
+  "Spider-Man: No Way Home": "Apple TV Store / Amazon Video",
+  "Spider-Man: Homecoming": "Apple TV Store / Amazon Video",
+  "Spider-Man: Far From Home": "Apple TV Store / Amazon Video",
+  "The Amazing Spider-Man": "Apple TV Store / Amazon Video",
+  "The Amazing Spider-Man 2": "Apple TV Store / Amazon Video",
+  "Superman (1978)": "Apple TV Store / Amazon Video",
+  "Jurassic Park": "Apple TV Store / Amazon Video",
+  "The Lost World: Jurassic Park": "Apple TV Store / Amazon Video",
+  "Jurassic Park III": "Apple TV Store / Amazon Video",
+  "Jurassic World": "Apple TV Store / Amazon Video",
+  "Jurassic World: Fallen Kingdom": "Apple TV Store / Amazon Video",
+  "Jurassic World Dominion": "Apple TV Store / Amazon Video",
+  "Jumanji (1995)": "Apple TV Store / Amazon Video",
+  "Jumanji: Welcome to the Jungle": "Apple TV Store / Amazon Video",
+  "Jumanji: The Next Level": "Apple TV Store / Amazon Video",
+  "Coraline": "Apple TV Store / Amazon Video",
+  "My Neighbor Totoro": "Prime Video",
+  "Paddington 2": "Prime Video",
+  "The Mitchells vs. the Machines": "Netflix",
+  "The Princess Bride": "Disney+",
+  "The Wild Robot": "Netflix",
+  "Ice Age": "Disney+",
+  "Ice Age: The Meltdown": "Disney+",
+  "Ice Age: Dawn of the Dinosaurs": "Disney+",
+  "Ice Age: Continental Drift": "Disney+",
+  "Ice Age: Collision Course": "Disney+",
+  "Rio": "Disney+",
+  "Rio 2": "Disney+",
+  "Robots": "Disney+",
+  "The Iron Giant": "HBO Max",
+  "Batman Begins": "HBO Max",
+  "The Dark Knight": "HBO Max",
+  "The Dark Knight Rises": "HBO Max",
+  "The Batman": "HBO Max",
+  "Man of Steel": "HBO Max",
+  "Wonder Woman": "HBO Max",
+  "Aquaman": "HBO Max",
+  "Black Panther": "Disney+",
+  "Black Panther: Wakanda Forever": "Disney+",
+  "The Avengers": "Disney+",
+  "Avengers: Age of Ultron": "Disney+",
+  "Avengers: Infinity War": "Disney+",
+  "Avengers: Endgame": "Disney+",
+  "Iron Man": "Disney+",
+  "Iron Man 2": "Disney+",
+  "Iron Man 3": "Disney+",
+  "Captain America: The First Avenger": "Disney+",
+  "Captain America: The Winter Soldier": "Disney+",
+  "Captain America: Civil War": "Disney+",
+  "Thor": "Disney+",
+  "Thor: Ragnarok": "Disney+",
+  "Doctor Strange": "Disney+",
+  "Doctor Strange in the Multiverse of Madness": "Disney+",
+  "Guardians of the Galaxy": "Disney+",
+  "Guardians of the Galaxy Vol. 2": "Disney+",
+  "Guardians of the Galaxy Vol. 3": "Disney+",
+  "Ant-Man": "Disney+",
+  "Ant-Man and the Wasp": "Disney+",
+  "Captain Marvel": "Disney+",
+  "The Marvels": "Disney+",
+  "Shang-Chi and the Legend of the Ten Rings": "Disney+",
+  "Fantastic Beasts and Where to Find Them": "HBO Max",
+  "Harry Potter and the Philosopher's Stone": "HBO Max",
+  "Harry Potter and the Chamber of Secrets": "HBO Max",
+  "Harry Potter and the Prisoner of Azkaban": "HBO Max",
+  "Harry Potter and the Goblet of Fire": "HBO Max",
+  "Harry Potter and the Order of the Phoenix": "HBO Max",
+  "Harry Potter and the Half-Blood Prince": "HBO Max",
+  "Harry Potter and the Deathly Hallows: Part 1": "HBO Max",
+  "Harry Potter and the Deathly Hallows: Part 2": "HBO Max",
+  "The Lord of the Rings: The Fellowship of the Ring": "HBO Max",
+  "The Lord of the Rings: The Two Towers": "HBO Max",
+  "The Lord of the Rings: The Return of the King": "HBO Max",
+  "The Hobbit: An Unexpected Journey": "HBO Max",
+  "The Hobbit: The Desolation of Smaug": "HBO Max",
+  "The Hobbit: The Battle of the Five Armies": "HBO Max",
+  "Bluey": "Disney+",
+  "Peppa Pig": "Paramount+, Netflix, Prime Video",
+  "PAW Patrol": "Paramount+, Netflix",
+  "Sesame Street": "Max, Netflix",
+  "Daniel Tiger's Neighborhood": "PBS Kids / PBS",
+  "Cocomelon": "Netflix",
+  "Mickey Mouse Clubhouse": "Disney+",
+  "Mickey Mouse Funhouse": "Disney+",
+  "Doc McStuffins": "Disney+",
+  "Sofia the First": "Disney+",
+  "Elena of Avalor": "Disney+",
+  "The Lion Guard": "Disney+",
+  "Puppy Dog Pals": "Disney+",
+  "Phineas and Ferb": "Disney+",
+  "Gravity Falls": "Disney+",
+  "The Owl House": "Disney+",
+  "Amphibia": "Disney+",
+  "DuckTales (2017)": "Disney+",
+  "The Proud Family": "Disney+",
+  "The Proud Family: Louder and Prouder": "Disney+",
+  "Kim Possible": "Disney+",
+  "Recess": "Disney+",
+  "The Weekenders": "Disney+",
+  "American Dragon: Jake Long": "Disney+",
+  "Lilo & Stitch: The Series": "Disney+",
+  "Star vs. the Forces of Evil": "Disney+",
+  "Big City Greens": "Disney+",
+  "The Ghost and Molly McGee": "Disney+",
+  "Milo Murphy's Law": "Disney+",
+  "Fish Hooks": "Disney+",
+  "SpongeBob SquarePants": "Paramount+",
+  "The Patrick Star Show": "Paramount+",
+  "Kamp Koral": "Paramount+",
+  "The Fairly OddParents": "Paramount+",
+  "The Fairly OddParents: A New Wish": "Paramount+",
+  "Danny Phantom": "Paramount+",
+  "Avatar: The Last Airbender": "Paramount+, Netflix",
+  "The Legend of Korra": "Paramount+",
+  "Teenage Mutant Ninja Turtles (2012)": "Paramount+",
+  "Rise of the Teenage Mutant Ninja Turtles": "Netflix",
+  "Teenage Mutant Ninja Turtles (1987)": "Paramount+",
+  "Pokémon": "Pokémon TV / Netflix",
+  "Pokémon Horizons": "Netflix",
+  "Pokémon: Indigo League": "Pokémon TV / Netflix",
+  "Digimon Adventure": "Hulu / Crunchyroll",
+  "Beyblade": "Crunchyroll",
+  "Beyblade Burst": "Crunchyroll",
+  "Yu-Gi-Oh!": "Crunchyroll / Pluto TV",
+  "Bakugan": "Netflix",
+  "Sonic Prime": "Netflix",
+  "Sonic X": "Hulu",
+  "The Adventures of Sonic the Hedgehog": "Prime Video, Paramount+",
+  "Adventure Time": "Max",
+  "Adventure Time: Distant Lands": "Max",
+  "Regular Show": "Hulu",
+  "The Amazing World of Gumball": "Max",
+  "Steven Universe": "Max",
+  "Steven Universe Future": "Max",
+  "We Bare Bears": "Max",
+  "Craig of the Creek": "Max, Hulu",
+  "Clarence": "Max",
+  "Ed, Edd n Eddy": "Max",
+  "Courage the Cowardly Dog": "Max",
+  "The Powerpuff Girls": "Max",
+  "Dexter's Laboratory": "Max",
+  "Johnny Bravo": "Max",
+  "Foster's Home for Imaginary Friends": "Max",
+  "Codename: Kids Next Door": "Max",
+  "Samurai Jack": "Max",
+  "Ben 10": "Max",
+  "Ben 10: Alien Force": "Max",
+  "Generator Rex": "Max",
+  "Teen Titans": "Max",
+  "Teen Titans Go!": "Max, Netflix",
+  "Young Justice": "Max",
+  "Justice League": "Max",
+  "Justice League Unlimited": "Max",
+  "Batman: The Animated Series": "Max, Prime Video",
+  "Superman: The Animated Series": "Max",
+  "Harley Quinn": "Max",
+  "My Little Pony: Friendship Is Magic": "Netflix / Peacock",
+  "My Little Pony: Make Your Mark": "Netflix",
+  "Strawberry Shortcake": "Peacock / Netflix",
+  "Care Bears": "Peacock / Prime Video",
+  "Rainbow High": "Netflix / YouTube",
+  "Barbie Dreamhouse Adventures": "Netflix",
+  "Barbie: Life in the Dreamhouse": "Netflix",
+  "Monster High": "Paramount+ / Netflix",
+  "Ever After High": "Netflix",
+  "Winx Club": "Netflix",
+  "Totally Spies!": "Max / Hulu",
+  "Miraculous: Tales of Ladybug & Cat Noir": "Disney+, Netflix",
+  "The Dragon Prince": "Netflix",
+  "She-Ra and the Princesses of Power": "Netflix",
+  "Kipo and the Age of Wonderbeasts": "Netflix",
+  "Hilda": "Netflix",
+  "The Last Kids on Earth": "Netflix",
+  "Carmen Sandiego": "Netflix",
+  "The Magic School Bus": "Netflix / PBS",
+  "The Magic School Bus Rides Again": "Netflix",
+  "Octonauts": "Netflix",
+  "Wild Kratts": "PBS Kids / PBS",
+  "Dora the Explorer": "Paramount+",
+  "Dora and Friends": "Paramount+",
+  "Go, Diego, Go!": "Paramount+",
+  "Blue's Clues": "Paramount+",
+  "Blue's Clues & You!": "Paramount+",
+  "Curious George": "Peacock",
+  "Arthur": "PBS Kids / PBS",
+  "Clifford the Big Red Dog": "PBS Kids / Peacock",
+  "Franklin": "Netflix, Apple TV+",
+  "Max & Ruby": "Paramount+ / Prime Video",
+  "Caillou": "Peacock / Prime Video",
+  "Thomas & Friends": "Netflix / Prime Video",
+  "Bob the Builder": "Peacock / Prime Video",
+  "Fireman Sam": "Netflix / Peacock",
+  "Shaun the Sheep": "Netflix",
+  "Wallace & Gromit": "Netflix",
+  "Timmy Time": "Netflix, Disney+",
+  "Hey Duggee": "PBS Kids",
+  "Numberblocks": "Netflix / PBS Kids",
+  "Alphablocks": "Netflix, Prime Video",
+  "StoryBots": "Netflix",
+  "Ask the StoryBots": "Netflix",
+  "WordGirl": "PBS Kids",
+  "The Wild Thornberrys": "Paramount+",
+  "Rugrats": "Paramount+",
+  "All Grown Up!": "Paramount+",
+  "Hey Arnold!": "Paramount+",
+  "CatDog": "Paramount+",
+  "Rocko's Modern Life": "Paramount+",
+  "The Ren & Stimpy Show": "Paramount+",
+  "The Simpsons": "Disney+",
+  "Futurama": "Hulu, Disney+",
+  "Bob's Burgers": "Hulu, Disney+",
+  "Family Guy": "Hulu, Disney+",
+  "South Park": "Paramount+ / Max",
+  "American Dad!": "Hulu",
+  "Rick and Morty": "Max, Hulu",
+  "BoJack Horseman": "Netflix",
+  "Big Mouth": "Netflix",
+  "Disenchantment": "Netflix",
+  "Stranger Things": "Netflix",
+  "Wednesday": "Netflix",
+  "The Umbrella Academy": "Netflix",
+  "Locke & Key": "Netflix",
+  "The Haunting of Hill House": "Netflix",
+  "The Walking Dead": "Netflix, AMC+",
+  "The Last of Us": "Max",
+  "The Boys": "Prime Video",
+  "Gen V": "Prime Video",
+  "Squid Game": "Netflix",
+  "Alice in Borderland": "Netflix",
+  "Black Mirror": "Netflix",
+  "Doctor Who": "Disney+ / Max",
+  "Sherlock": "BritBox / Prime Video",
+  "The Mandalorian": "Disney+",
+  "Andor": "Disney+",
+  "Ahsoka": "Disney+",
+  "Star Wars: The Clone Wars": "Disney+",
+  "Star Wars Rebels": "Disney+",
+  "Star Wars: The Bad Batch": "Disney+",
+  "The Book of Boba Fett": "Disney+",
+  "Loki": "Disney+",
+  "WandaVision": "Disney+",
+  "Hawkeye": "Disney+",
+  "Moon Knight": "Disney+",
+  "Daredevil": "Disney+",
+  "Jessica Jones": "Disney+",
+  "The Punisher": "Disney+",
+  "Agents of S.H.I.E.L.D.": "Disney+",
+  "The Flash": "Netflix / Max",
+  "Arrow": "Netflix / Max",
+  "Supergirl": "Netflix / Max",
+  "Smallville": "Hulu / Max",
+  "Riverdale": "Netflix",
+  "Euphoria": "Max",
+  "13 Reasons Why": "Netflix",
+  "The Vampire Diaries": "Max, Peacock",
+  "The Originals": "Max, Peacock",
+  "Gossip Girl": "Max",
+  "Gilmore Girls": "Netflix",
+  "Friends": "Max",
+  "How I Met Your Mother": "Hulu",
+  "The Big Bang Theory": "Max",
+  "Young Sheldon": "Max, Netflix",
+  "The Office (US)": "Peacock",
+  "Brooklyn Nine-Nine": "Peacock",
+  "Modern Family": "Hulu, Peacock",
+  "Abbott Elementary": "Hulu",
+  "The Good Place": "Netflix",
+  "Ted Lasso": "Apple TV+",
+  "The Crown": "Netflix",
+  "Bridgerton": "Netflix",
+  "Money Heist": "Netflix",
+  "Elite": "Netflix",
+  "One Piece (Live Action)": "Netflix",
+  "The Witcher": "Netflix",
+  "Game of Thrones": "Max",
+  "Anne with an E": "Netflix",
+  "Our Planet": "Netflix",
+  "Puffin Rock": "Netflix",
+  "The Baby-Sitters Club": "Netflix",
+  "The Baby-Sitters Club (2020)": "Netflix",
+  "The Blue Planet II": "Max (HBO Max), Discovery+",
+  "The Great British Bake Off": "Netflix",
+  "The Great British Baking Show": "Netflix",
+  "The Amazing Spider-Man (Animated Series)": "Disney+",
+  "Spider-Man: The Animated Series": "Disney+",
+};
+
 let titles = [...curatedTitles];
 const creatorArtworkPromise = fetch("creator-covers.json?v=20261102-local-photos")
   .then((response) => response.ok ? response.json() : {})
@@ -95,6 +511,7 @@ if (!interfaceMessages[currentLanguage]) currentLanguage = "en";
 Object.assign(interfaceMessages.en, {
   film: "Film", book: "Book", creator: "Creator", titleOpenStart: "A clearer way", titleOpenEnd: "choose.", noFavoriteGenres: "No favorite genres yet", savedOnDevice: "Shared with all signed-in accounts as {name}.", reviewPrivacy: "Reviews and ratings are shared with all signed-in accounts and show your username.", noFamilyNotes: "No reviews yet. Be the first to share one.", loadingReviews: "Loading shared reviews…", reviewLoadError: "Couldn't load shared reviews.", reviewSaveError: "Couldn't save your review. Please try again.", retryReviews: "Try again", updateReview: "Update review", footerDisclaimer: "Age guidance is a starting point, not a rulebook. Ratings vary by country, and every kid is different.", discoverWord: "Discover", resultGuide: "guide", resultGuides: "guides", starLabel: "{count} out of 5 stars", ageProfile: "Child's age", titleDialogClose: "Close title details", iconLanguage: "Language", pagination: "Pagination", pageNumber: "Page number", goToPage: "Go to page {page}", familyProfileTitle: "Your family<br /><span>profile.</span>", shortlistTitle: "Your family's<br /><span>shortlist.</span>", discoverTitleHtml: "A clearer way<br />to <span>choose.</span>", profileViewLabel: "PROFILE", profileViewKicker: "YOUR LENS", clearProfileSearches: "Clear", titleResultsKicker: "A FEW GOOD PLACES TO START", titleResultsHeading: "Popular with families", guideLabel: "guide", guidesLabel: "guides", titleDetailKicker: "FAMILY EXPERIENCES", titleDescriptionLabel: "Description", titleConsider: "Things to consider", firstProfile: "My child", ratingMovie: "Greek film classification not verified", ratingSeries: "Greek series rating not verified", ratingGame: "PEGI rating not verified", ratingBook: "No standard official book age rating", ratingCreator: "No channel-wide official rating", noTags: "No specific concerns are flagged in this guide. Check the local rating for full details.", profileAgeSummary: "Age {age} • {saved} saved titles • {likes} likes", searchAgeSummary: "guide age {age} or younger", searchResultIntro: "{count} {guideWord} for {name}.", profileAgeOption: "{age} · age {number}"
 });
+document.querySelectorAll(".password-toggle").forEach(updatePasswordToggle);
 Object.assign(interfaceMessages.el, {
   film: "Ταινία", book: "Βιβλίο", creator: "Δημιουργός", titleOpenStart: "Ένας πιο καθαρός τρόπος", titleOpenEnd: "να επιλέξετε.", noFavoriteGenres: "Δεν έχουν επιλεγεί αγαπημένα είδη", savedOnDevice: "Κοινοποιείται σε όλους τους συνδεδεμένους λογαριασμούς ως {name}.", reviewPrivacy: "Οι αξιολογήσεις και τα σχόλια κοινοποιούνται σε όλους τους συνδεδεμένους λογαριασμούς και εμφανίζουν το όνομα χρήστη σας.", noFamilyNotes: "Δεν υπάρχουν ακόμη αξιολογήσεις. Γράψτε την πρώτη.", loadingReviews: "Φόρτωση κοινόχρηστων αξιολογήσεων…", reviewLoadError: "Δεν ήταν δυνατή η φόρτωση των κοινόχρηστων αξιολογήσεων.", reviewSaveError: "Δεν ήταν δυνατή η αποθήκευση της αξιολόγησης. Δοκιμάστε ξανά.", retryReviews: "Δοκιμάστε ξανά", updateReview: "Ενημέρωση αξιολόγησης", footerDisclaimer: "Οι ηλικιακές προτάσεις είναι αφετηρία, όχι κανόνας. Οι αξιολογήσεις διαφέρουν ανά χώρα και κάθε παιδί είναι διαφορετικό.", discoverWord: "Ανακάλυψη", resultGuide: "οδηγός", resultGuides: "οδηγοί", starLabel: "{count} από 5 αστέρια", ageProfile: "Ηλικία παιδιού", titleDialogClose: "Κλείσιμο λεπτομερειών τίτλου", iconLanguage: "Γλώσσα", pagination: "Σελιδοποίηση", pageNumber: "Αριθμός σελίδας", goToPage: "Μετάβαση στη σελίδα {page}", familyProfileTitle: "Η οικογένειά σας<br /><span>με τον δικό της φακό.</span>", shortlistTitle: "Η οικογενειακή σας<br /><span>λίστα.</span>", discoverTitleHtml: "Ένας πιο καθαρός<br />τρόπος να <span>επιλέξετε.</span>", profileViewLabel: "ΠΡΟΦΙΛ", profileViewKicker: "Ο ΔΙΚΟΣ ΣΑΣ ΦΑΚΟΣ", clearProfileSearches: "Εκκαθάριση", titleResultsKicker: "ΜΕΡΙΚΕΣ ΚΑΛΕΣ ΙΔΕΕΣ ΓΙΑ ΑΡΧΗ", titleResultsHeading: "Αγαπημένα των οικογενειών", guideLabel: "οδηγός", guidesLabel: "οδηγοί", titleDetailKicker: "ΕΜΠΕΙΡΙΕΣ ΟΙΚΟΓΕΝΕΙΩΝ", titleDescriptionLabel: "Περιγραφή", titleConsider: "Τι να λάβετε υπόψη", firstProfile: "Το παιδί μου", ratingMovie: "Δεν έχει επιβεβαιωθεί ελληνική κινηματογραφική κατάταξη", ratingSeries: "Δεν έχει επιβεβαιωθεί ελληνική αξιολόγηση σειράς", ratingGame: "Δεν έχει επιβεβαιωθεί αξιολόγηση PEGI", ratingBook: "Δεν υπάρχει ενιαία επίσημη ηλικιακή αξιολόγηση βιβλίων", ratingCreator: "Δεν υπάρχει επίσημη αξιολόγηση για όλο το κανάλι", noTags: "Δεν επισημαίνονται συγκεκριμένες ανησυχίες σε αυτόν τον οδηγό. Ελέγξτε την τοπική αξιολόγηση για λεπτομέρειες.", profileAgeSummary: "Ηλικία {age} • {saved} αποθηκευμένοι τίτλοι • {likes} αγαπημένοι", searchAgeSummary: "οδηγός για ηλικία {age} ή μικρότερη", searchResultIntro: "{count} {guideWord} για {name}.", profileAgeOption: "{age} · ηλικία {number}"
 });
@@ -102,6 +519,15 @@ function t(key, values = {}) {
   let message = interfaceMessages[currentLanguage][key] || interfaceMessages.en[key] || key;
   Object.entries(values).forEach(([name, value]) => { message = message.replaceAll(`{${name}}`, value); });
   return message;
+}
+function updatePasswordToggle(button) {
+  const input = document.getElementById(button.getAttribute("aria-controls"));
+  if (!input) return;
+  const visible = input.type === "text";
+  const label = t(visible ? "authHidePassword" : "authShowPassword");
+  button.textContent = label;
+  button.setAttribute("aria-label", label);
+  button.setAttribute("aria-pressed", String(visible));
 }
 Object.assign(interfaceMessages.en, {
   makeRoomEyebrow: "MAKE ROOM FOR THE GOOD STUFF",
@@ -114,6 +540,13 @@ Object.assign(interfaceMessages.en, {
   authUsername: "Username",
   authEmail: "Email",
   authPassword: "Password",
+  whereToWatch: "Where to watch:",
+  availabilityLoading: "Loading…",
+  availabilityFailed: "Currently unavailable",
+  availabilityNone: "Not currently listed",
+  availabilityDataCredit: "Streaming availability data is provided by JustWatch through TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  authShowPassword: "Show",
+  authHidePassword: "Hide",
   closeProfileSettings: "Close profile settings",
   authPasswordHint: "Use at least 12 characters.",
   authLoginSubmit: "Log in",
@@ -153,6 +586,13 @@ Object.assign(interfaceMessages.el, {
   authUsername: "Όνομα χρήστη",
   authEmail: "Email",
   authPassword: "Κωδικός πρόσβασης",
+  whereToWatch: "Πού μπορείτε να το δείτε:",
+  availabilityLoading: "Φόρτωση…",
+  availabilityFailed: "Μη διαθέσιμο αυτή τη στιγμή",
+  availabilityNone: "Δεν αναφέρεται αυτή τη στιγμή",
+  availabilityDataCredit: "Τα δεδομένα διαθεσιμότητας streaming παρέχονται από το JustWatch μέσω του TMDB. Το προϊόν χρησιμοποιεί το API του TMDB, αλλά δεν υποστηρίζεται ούτε πιστοποιείται από το TMDB.",
+  authShowPassword: "Εμφάνιση",
+  authHidePassword: "Απόκρυψη",
   closeProfileSettings: "Κλείσιμο ρυθμίσεων προφίλ",
   authPasswordHint: "Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες.",
   authLoginSubmit: "Σύνδεση",
@@ -1833,16 +2273,17 @@ function updateProfileWizard() {
 }
 
 function goToProfileStep(step) {
-  if (step > currentProfileStep) {
-    const requiredFields = [document.querySelector("#profile-name"), document.querySelector("#profile-age")];
-    const nameInput = requiredFields[0];
-    nameInput.setCustomValidity(nameInput.value.trim() ? "" : "Enter the child's name.");
-    const invalidField = requiredFields.find((field) => !field.reportValidity());
-    if (invalidField) return;
-  }
+  if (step > currentProfileStep && !validateProfileBasics()) return;
   currentProfileStep = Math.min(4, Math.max(1, step));
   updateProfileWizard();
   profileDialog.scrollTop = 0;
+}
+
+function validateProfileBasics() {
+  const nameInput = document.querySelector("#profile-name");
+  const ageInput = document.querySelector("#profile-age");
+  nameInput.setCustomValidity(nameInput.value.trim() ? "" : "Enter the child's name.");
+  return nameInput.reportValidity() && ageInput.reportValidity();
 }
 
 function renderProfileList() {
@@ -1860,7 +2301,7 @@ function renderProfileEditor(profile, wizard = profileWizardEnabled) {
   parentNameInput.readOnly = Boolean(authenticatedUser);
   parentNameInput.placeholder = t("sampleParentName");
   document.querySelector("#profile-name").value = profile?.name || "";
-  document.querySelector("#profile-age").value = profile?.age || 8;
+  document.querySelector("#profile-age").value = profile?.age ?? "";
   const selectedAvatar = profile?.avatar || defaultProfile.avatar;
   const avatarLabels = currentLanguage === "el" ? profileAvatarLabelsEl : profileAvatarLabels;
   document.querySelector("#avatar-options").innerHTML = profileAvatarOptions.map((avatar, index) => `<label class="avatar-option${selectedAvatar === avatar ? " selected" : ""}"><input type="radio" name="avatar" value="${escapeHtml(avatar)}" aria-label="${escapeHtml(avatarLabels[index])}" ${selectedAvatar === avatar ? "checked" : ""}><span aria-hidden="true">${escapeHtml(avatar)}</span></label>`).join("");
@@ -1938,6 +2379,7 @@ document.querySelector("#profile-name").addEventListener("input", (event) => eve
 
 document.querySelector("#profile-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!validateProfileBasics()) return;
   if (profileWizardEnabled && currentProfileStep !== 4) return;
   parentAccount = {
     ...parentAccount,
@@ -2136,6 +2578,29 @@ function getFallbackConsideration(item, description) {
 
 let activeTitleDetails = null;
 
+async function loadStreamingAvailability(item) {
+  const target = document.querySelector("#streaming-availability");
+  if (!target) return;
+  const key = titleKey(item);
+  target.dataset.titleKey = key;
+  const curatedPlatforms = curatedWatchPlatforms[item.title];
+  const query = new URLSearchParams({ type: item.type, title: item.title });
+  try {
+    const response = await fetch(`/api/availability?${query}`, { cache: "default" });
+    if (!response.ok) throw new Error("Availability request failed.");
+    const availability = await response.json();
+    if (target.dataset.titleKey !== key) return;
+    const providers = Object.values(availability.providers || {})
+      .flatMap((category) => Array.isArray(category) ? category : [])
+      .filter((provider) => typeof provider === "string" && provider.trim());
+    target.textContent = curatedPlatforms || [...new Set(providers)].join(", ") || t("availabilityNone");
+  } catch {
+    if (target.dataset.titleKey === key) {
+      target.textContent = curatedPlatforms || t("availabilityFailed");
+    }
+  }
+}
+
 function showTitleDetails(item) {
   activeTitleDetails = item;
   void loadTitleReviews(item);
@@ -2168,6 +2633,9 @@ function showTitleDetails(item) {
   const titleGenres = currentLanguage === "el" ? item.genresEl || item.genres : item.genres;
   const genresLine = titleGenres
     ? `<p class="detail-genres"><strong>${currentLanguage === "el" ? "Είδη" : "Genres"}:</strong> ${escapeHtml(titleGenres)}</p>`
+    : "";
+  const availabilitySection = ["movie", "series"].includes(item.type)
+    ? `<p class="streaming-availability"><strong>${t("whereToWatch")}</strong> <span id="streaming-availability" role="status">${t("availabilityLoading")}</span></p>`
     : "";
   const descriptionSentences = titleDescription.match(/[^.!?]+[.!?]+|[^.!?]+$/gu)?.map((sentence) => sentence.trim()).filter(Boolean) || [];
   const fitReasonPattern = currentLanguage === "el"
@@ -2221,7 +2689,7 @@ function showTitleDetails(item) {
     <h2 id="detail-title">${escapeHtml(item.title)}</h2>
     <div class="detail-lead">
       <figure class="detail-artwork" data-artwork="${escapeHtml(titleKey(item))}"><img class="cover-image" alt="${escapeHtml(item.title)}" loading="eager" decoding="async" /></figure>
-      <section class="detail-overview">${genresLine}<h3>${t("titleDescriptionLabel")}</h3><p>${escapeHtml(titleDescription)}</p></section>
+      <section class="detail-overview">${genresLine}<h3>${t("titleDescriptionLabel")}</h3><p>${escapeHtml(titleDescription)}</p>${availabilitySection}</section>
     </div>
     <div class="detail-age-row"><div class="detail-age${ageInfo.isEstimated ? " age-provisional" : ""}"><span>${ageInfo.officialRating ? t("officialRating") : ageInfo.age === null ? t("ageStatus") : t("suggestedAge")}</span><strong>${ageInfo.age === null ? t("research") : ageInfo.age === 0 ? t("allAges") : `${ageInfo.age}+`}</strong>${ageInfo.isEstimated ? `<small class="age-estimation-note">${currentLanguage === "el" ? "Εκτίμηση Little Lens" : "It is Little Lens' estimation"}</small>` : ageInfo.officialRating ? `<small class="age-estimation-note">${escapeHtml(ageInfo.officialRating.label)}</small>` : ""}</div><p>${ageNote}</p></div>
     <p class="detail-rating"><strong>${ageInfo.officialRating ? currentLanguage === "el" ? "Επίσημη αξιολόγηση Ελλάδας:" : "Greek official rating:" : currentLanguage === "el" ? "Κατάσταση ελληνικής αξιολόγησης:" : "Greek rating status:"}</strong> ${escapeHtml(ageInfo.officialRating?.label || getGreekRatingStatus(item))}${ratingSourceLink}${ageSourceLink}${otherMarketRating ? ` · ${otherMarketLabel}: ${escapeHtml(otherMarketRating)}` : ""}${item.type === "creator" ? currentLanguage === "el" ? " · Οι οδηγίες διαφέρουν ανά βίντεο." : " · Guidance varies by upload." : ""}</p>
@@ -2232,6 +2700,7 @@ function showTitleDetails(item) {
     <p class="detail-footnote">${currentLanguage === "el" ? item.type === "creator" ? "Οι πληροφορίες για δημιουργούς είναι γενικές και δεν αποτελούν αξιολόγηση κάθε βίντεο. Τα θέματα, οι διαφημίσεις και ο τόνος διαφέρουν· δείτε το συγκεκριμένο βίντεο και ελέγξτε την αυτόματη αναπαραγωγή." : "Οι σημειώσεις συνοψίζουν συχνά θέματα και δεν αποτελούν ανάλυση κάθε σκηνής. Λάβετε υπόψη τις ευαισθησίες και την ωριμότητα του παιδιού σας." : item.type === "creator" ? "Creator guidance is a broad starting point, not a rating for every video. Topics, ads, and tone can change between uploads; preview the exact video and review autoplay recommendations." : "These notes summarize common themes; they aren't a scene-by-scene review. Your child's sensitivities and maturity matter too."}</p>
     ${renderReviews(item)}`;
   applyTranslations(document.querySelector("#detail-content"));
+  if (["movie", "series"].includes(item.type)) void loadStreamingAvailability(item);
   const reviewForm = document.querySelector("#review-form");
   reviewForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -2263,6 +2732,15 @@ document.querySelectorAll("[data-language]").forEach((button) => {
     const titleDialog = document.querySelector("#title-dialog");
     if (titleDialog.open && activeTitleDetails) showTitleDetails(activeTitleDetails);
     applyTranslations();
+  });
+});
+
+document.querySelectorAll(".password-toggle").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    if (!input) return;
+    input.type = input.type === "password" ? "text" : "password";
+    updatePasswordToggle(button);
   });
 });
 

@@ -38,13 +38,21 @@
         </div>
         <form id="login-form" class="auth-form">
           <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required maxlength="32" /></label>
-          <label><span data-i18n="authPassword">Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="256" /></label>
+          <label for="login-password"><span data-i18n="authPassword">Password</span></label>
+          <div class="password-field">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="256" />
+            <button class="password-toggle" type="button" aria-controls="login-password" aria-label="Show password">Show</button>
+          </div>
           <button class="auth-submit" type="submit" data-i18n="authLoginSubmit">Log in</button>
         </form>
         <form id="signup-form" class="auth-form" hidden>
           <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required minlength="3" maxlength="32" /></label>
           <label><span data-i18n="authEmail">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
-          <label><span data-i18n="authPassword">Password</span><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" /></label>
+          <label for="signup-password"><span data-i18n="authPassword">Password</span></label>
+          <div class="password-field">
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" />
+            <button class="password-toggle" type="button" aria-controls="signup-password" aria-label="Show password">Show</button>
+          </div>
           <p class="auth-password-hint" data-i18n="authPasswordHint">Use at least 12 characters.</p>
           <button class="auth-submit" type="submit" data-i18n="authSignupSubmit">Create account</button>
         </form>
@@ -165,6 +173,7 @@
       <p>Little Lens is a small, hand-curated guide to common titles. Ages are recommendations, not guarantees, and a title's official rating can vary by country, edition, or platform.</p>
       <p>We call out common themes to help you decide what fits your child. We don't have a verified guide for every title yet; when we don't, we'll say so rather than guess.</p>
       <p>When there is no verified Greek/PEGI rating, Little Lens uses a title-specific recommendation when a source is available or a Little Lens estimate based on the choice itself. Estimates are not official ratings, and creator channels can vary from video to video.</p>
+      <p data-i18n="availabilityDataCredit">Streaming availability data is provided by JustWatch through TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       <p class="dialog-last">You know your kid best. That's the lens that matters.</p>
       <form method="dialog"><button class="dialog-done">Got it</button></form>
     </dialog>

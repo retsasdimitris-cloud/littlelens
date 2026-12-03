@@ -13,6 +13,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from streaming_availability import (
+    AvailabilityConfigurationError,
+    AvailabilityLookupError,
+    get_watch_providers,
+)
+
 
 ROOT = Path(__file__).resolve().parent
 SESSION_COOKIE = "littlelens_session"
@@ -116,8 +122,14 @@ class AuthHandler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        cache_control = next(
+            (value for name, value in extra_headers if name.lower() == "cache-control"),
+            "no-store",
+        )
+        self.send_header("Cache-Control", cache_control)
         for name, value in extra_headers:
+            if name.lower() == "cache-control":
+                continue
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
@@ -194,6 +206,27 @@ class AuthHandler(SimpleHTTPRequestHandler):
         if path == "/api/session":
             user = self.client_session()
             self.send_json(200, {"authenticated": bool(user), "username": user["username"] if user else None})
+            return
+        if path == "/api/availability":
+            query = parse_qs(urlsplit(self.path).query)
+            media_type = query.get("type", [""])[0]
+            title = query.get("title", [""])[0].strip()
+            if media_type not in {"movie", "series"} or not title or len(title) > 250:
+                self.send_json(400, {"error": "A valid film or series title is required."})
+                return
+            try:
+                availability = get_watch_providers(title, media_type)
+            except AvailabilityConfigurationError as error:
+                self.send_json(503, {"error": str(error)})
+                return
+            except AvailabilityLookupError as error:
+                self.send_json(502, {"error": str(error)})
+                return
+            self.send_json(
+                200,
+                availability,
+                [("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400")],
+            )
             return
         if path == "/api/reviews":
             user = self.client_session()

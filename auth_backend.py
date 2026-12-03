@@ -1,0 +1,373 @@
+import hashlib
+import http.cookies
+import json
+import os
+import re
+import secrets
+import time
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlsplit
+
+import psycopg
+from psycopg.rows import dict_row
+
+
+SESSION_COOKIE = "littlelens_session"
+SESSION_MAX_AGE = 60 * 60 * 24 * 7
+PASSWORD_SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32, "maxmem": 64 * 1024 * 1024}
+USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{2,31}$")
+EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+REVIEW_FITS = {"Not a fit", "Poor fit", "Mixed fit", "Good fit", "Great fit"}
+TITLE_TYPES = {"movie", "series", "game", "book", "creator"}
+
+DB_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS users (
+        id BIGSERIAL PRIMARY KEY,
+        username TEXT NOT NULL,
+        email TEXT NOT NULL,
+        password_salt BYTEA NOT NULL,
+        password_hash BYTEA NOT NULL,
+        created_at BIGINT NOT NULL
+    )""",
+    "CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower ON users (lower(username))",
+    "CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower ON users (lower(email))",
+    """CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY,
+        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        expires_at BIGINT NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at)",
+    """CREATE TABLE IF NOT EXISTS reviews (
+        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title_key TEXT NOT NULL,
+        title TEXT NOT NULL,
+        score INTEGER NOT NULL CHECK(score BETWEEN 1 AND 5),
+        fit TEXT NOT NULL CHECK(fit IN ('Not a fit', 'Poor fit', 'Mixed fit', 'Good fit', 'Great fit')),
+        comment TEXT NOT NULL CHECK(length(comment) BETWEEN 1 AND 600),
+        created_at BIGINT NOT NULL,
+        PRIMARY KEY (user_id, title_key)
+    )""",
+    "CREATE INDEX IF NOT EXISTS reviews_by_title ON reviews(title_key, created_at)",
+    """CREATE TABLE IF NOT EXISTS auth_attempts (
+        address_hash TEXT NOT NULL,
+        attempted_at DOUBLE PRECISION NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS auth_attempts_recent ON auth_attempts(address_hash, attempted_at)",
+)
+
+
+def connect_database():
+    database_url = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("Configure POSTGRES_URL or DATABASE_URL for the account API.")
+    return psycopg.connect(database_url, row_factory=dict_row)
+
+
+def ensure_schema():
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            for statement in DB_SCHEMA:
+                cursor.execute(statement)
+
+
+def hash_password(password, salt):
+    return hashlib.scrypt(password.encode("utf-8"), salt=salt, **PASSWORD_SCRYPT)
+
+
+class ApiResponse(Exception):
+    def __init__(self, status, payload, headers=()):
+        self.status = status
+        self.payload = payload
+        self.headers = headers
+
+
+def respond(status, payload, headers=()):
+    raise ApiResponse(status, payload, headers)
+
+
+def json_response(handler, status, payload, headers=()):
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("X-Content-Type-Options", "nosniff")
+    for name, value in headers:
+        handler.send_header(name, value)
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def read_json(handler):
+    if handler.headers.get_content_type() != "application/json":
+        respond(400, {"error": "Send account details as JSON."})
+    try:
+        length = int(handler.headers.get("Content-Length", "0"))
+    except ValueError:
+        respond(400, {"error": "Invalid request body."})
+    if length < 1 or length > 8192:
+        respond(400, {"error": "Invalid request body."})
+    try:
+        payload = json.loads(handler.rfile.read(length))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        respond(400, {"error": "Invalid request body."})
+    if not isinstance(payload, dict):
+        respond(400, {"error": "Invalid request body."})
+    return payload
+
+
+def request_is_same_origin(handler):
+    origin = handler.headers.get("Origin")
+    if not origin:
+        return True
+    parsed_origin = urlsplit(origin)
+    return parsed_origin.scheme in {"http", "https"} and parsed_origin.netloc == handler.headers.get("Host")
+
+
+def session_cookie(token, max_age=SESSION_MAX_AGE):
+    return (
+        f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; Secure; "
+        f"SameSite=Lax; Max-Age={max_age}"
+    )
+
+
+def make_session(user_id):
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("ascii")).hexdigest()
+    now = int(time.time())
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM sessions WHERE expires_at <= %s", (now,))
+            cursor.execute(
+                "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (%s, %s, %s)",
+                (token_hash, user_id, now + SESSION_MAX_AGE),
+            )
+    return session_cookie(token)
+
+
+def client_session(handler):
+    cookie = http.cookies.SimpleCookie()
+    try:
+        cookie.load(handler.headers.get("Cookie", ""))
+    except http.cookies.CookieError:
+        return None
+    morsel = cookie.get(SESSION_COOKIE)
+    if morsel is None:
+        return None
+    token_hash = hashlib.sha256(morsel.value.encode("ascii", errors="ignore")).hexdigest()
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """SELECT users.id, users.username
+                   FROM sessions JOIN users ON users.id = sessions.user_id
+                   WHERE sessions.token_hash = %s AND sessions.expires_at > %s""",
+                (token_hash, int(time.time())),
+            )
+            return cursor.fetchone()
+
+
+def auth_rate_limited(handler):
+    address = handler.headers.get("x-real-ip") or handler.headers.get("x-forwarded-for", "").split(",", 1)[0].strip()
+    if not address:
+        address = "unknown"
+    address_hash = hashlib.sha256(address.encode("utf-8")).hexdigest()
+    now = time.time()
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (address_hash,))
+            cursor.execute(
+                "DELETE FROM auth_attempts WHERE address_hash = %s AND attempted_at <= %s",
+                (address_hash, now - 600),
+            )
+            cursor.execute("SELECT COUNT(*) AS count FROM auth_attempts WHERE address_hash = %s", (address_hash,))
+            if cursor.fetchone()["count"] >= 10:
+                return True
+            cursor.execute(
+                "INSERT INTO auth_attempts (address_hash, attempted_at) VALUES (%s, %s)",
+                (address_hash, now),
+            )
+    return False
+
+
+def get_session(handler):
+    user = client_session(handler)
+    respond(200, {"authenticated": bool(user), "username": user["username"] if user else None})
+
+
+def get_reviews(handler):
+    user = client_session(handler)
+    if not user:
+        respond(401, {"error": "Please sign in to view reviews."})
+    title_key = parse_qs(urlsplit(handler.path).query).get("title_key", [""])[0]
+    title_type, separator, title = title_key.partition(":")
+    if not separator or title_type not in TITLE_TYPES or not title or len(title) > 250:
+        respond(400, {"error": "A valid title is required."})
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """SELECT reviews.title, reviews.score, reviews.fit, reviews.comment,
+                          reviews.created_at, users.username
+                   FROM reviews JOIN users ON users.id = reviews.user_id
+                   WHERE reviews.title_key = %s
+                   ORDER BY reviews.created_at DESC, users.username""",
+                (title_key,),
+            )
+            rows = cursor.fetchall()
+    reviews = [{
+        "title": row["title"],
+        "reviewerName": row["username"],
+        "score": row["score"],
+        "fit": row["fit"],
+        "comment": row["comment"],
+        "createdAt": row["created_at"],
+        "isOwn": row["username"].casefold() == user["username"].casefold(),
+    } for row in rows]
+    respond(200, {"reviews": reviews})
+
+
+def logout(handler):
+    cookie = http.cookies.SimpleCookie()
+    try:
+        cookie.load(handler.headers.get("Cookie", ""))
+    except http.cookies.CookieError:
+        cookie = http.cookies.SimpleCookie()
+    morsel = cookie.get(SESSION_COOKIE)
+    if morsel:
+        token_hash = hashlib.sha256(morsel.value.encode("ascii", errors="ignore")).hexdigest()
+        with connect_database() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM sessions WHERE token_hash = %s", (token_hash,))
+    respond(200, {"authenticated": False}, [("Set-Cookie", session_cookie("", 0))])
+
+
+def signup(handler):
+    if auth_rate_limited(handler):
+        respond(429, {"error": "Too many attempts. Please wait a few minutes and try again."})
+    payload = read_json(handler)
+    username = str(payload.get("username", "")).strip()
+    email = str(payload.get("email", "")).strip().lower()
+    password = str(payload.get("password", ""))
+    if not USERNAME_PATTERN.fullmatch(username):
+        respond(400, {"error": "Username must be 3–32 characters and use letters, numbers, dots, underscores, or hyphens."})
+    if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
+        respond(400, {"error": "Enter a valid email address."})
+    if len(password) < 12 or len(password) > 256:
+        respond(400, {"error": "Password must be between 12 and 256 characters."})
+    salt = secrets.token_bytes(16)
+    password_hash = hash_password(password, salt)
+    try:
+        with connect_database() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """INSERT INTO users (username, email, password_salt, password_hash, created_at)
+                       VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                    (username, email, salt, password_hash, int(time.time())),
+                )
+                user_id = cursor.fetchone()["id"]
+    except psycopg.errors.UniqueViolation:
+        respond(409, {"error": "That username or email is already registered."})
+    respond(201, {"authenticated": True, "username": username}, [("Set-Cookie", make_session(user_id))])
+
+
+def login(handler):
+    if auth_rate_limited(handler):
+        respond(429, {"error": "Too many attempts. Please wait a few minutes and try again."})
+    payload = read_json(handler)
+    username = str(payload.get("username", "")).strip()
+    password = str(payload.get("password", ""))
+    if len(username) > 254 or len(password) > 256:
+        respond(400, {"error": "Invalid username or password."})
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, username, password_salt, password_hash FROM users WHERE lower(username) = lower(%s)",
+                (username,),
+            )
+            user = cursor.fetchone()
+    salt = user["password_salt"] if user else bytes(16)
+    expected_hash = user["password_hash"] if user else bytes(PASSWORD_SCRYPT["dklen"])
+    password_matches = secrets.compare_digest(hash_password(password, salt), expected_hash)
+    if not user or not password_matches:
+        respond(401, {"error": "Username or password is incorrect."})
+    respond(200, {"authenticated": True, "username": user["username"]}, [("Set-Cookie", make_session(user["id"]))])
+
+
+def save_review(handler):
+    user = client_session(handler)
+    if not user:
+        respond(401, {"error": "Please sign in to save a review."})
+    payload = read_json(handler)
+    title_key = str(payload.get("titleKey", "")).strip()
+    title_type, separator, title = title_key.partition(":")
+    submitted_title = str(payload.get("title", "")).strip()
+    score = payload.get("score")
+    fit = payload.get("fit")
+    comment = str(payload.get("comment", "")).strip()
+    if not separator or title_type not in TITLE_TYPES or not title or len(title) > 250 or submitted_title != title:
+        respond(400, {"error": "A valid title is required."})
+    if not isinstance(score, int) or isinstance(score, bool) or not 1 <= score <= 5:
+        respond(400, {"error": "Choose a rating from one to five stars."})
+    if not isinstance(fit, str) or fit not in REVIEW_FITS:
+        respond(400, {"error": "Choose an overall fit rating."})
+    if not comment or len(comment) > 600:
+        respond(400, {"error": "Comments must be between 1 and 600 characters."})
+    created_at = int(time.time() * 1000)
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """INSERT INTO reviews (user_id, title_key, title, score, fit, comment, created_at)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)
+                   ON CONFLICT(user_id, title_key) DO UPDATE SET
+                       title = EXCLUDED.title,
+                       score = EXCLUDED.score,
+                       fit = EXCLUDED.fit,
+                       comment = EXCLUDED.comment,
+                       created_at = EXCLUDED.created_at""",
+                (user["id"], title_key, title, score, fit, comment, created_at),
+            )
+    respond(200, {"review": {
+        "title": title,
+        "reviewerName": user["username"],
+        "score": score,
+        "fit": fit,
+        "comment": comment,
+        "createdAt": created_at,
+        "isOwn": True,
+    }})
+
+
+def dispatch(handler, route, method):
+    if method == "POST" and route not in {"login", "signup", "logout", "reviews"}:
+        respond(404, {"error": "Not found."})
+    if method == "GET" and route not in {"session", "reviews"}:
+        respond(404, {"error": "Not found."})
+    if method == "POST" and not request_is_same_origin(handler):
+        respond(403, {"error": "Request origin was rejected."})
+    ensure_schema()
+    if method == "GET":
+        (get_session if route == "session" else get_reviews)(handler)
+    elif route == "logout":
+        logout(handler)
+    elif route == "signup":
+        signup(handler)
+    elif route == "login":
+        login(handler)
+    else:
+        save_review(handler)
+
+
+def create_handler(route):
+    class RequestHandler(BaseHTTPRequestHandler):
+        def _dispatch(self, method):
+            try:
+                dispatch(self, route, method)
+            except ApiResponse as response:
+                json_response(self, response.status, response.payload, response.headers)
+
+        def do_GET(self):
+            self._dispatch("GET")
+
+        def do_POST(self):
+            self._dispatch("POST")
+
+    return RequestHandler

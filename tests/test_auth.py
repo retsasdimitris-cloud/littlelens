@@ -93,6 +93,21 @@ class AuthenticationApiTests(unittest.TestCase):
             else:
                 self.fail("The account database must not be served as a static file.")
 
+    def test_streaming_availability_route_requires_a_server_side_key(self):
+        with patch.dict(os.environ, {"TMDB_API_KEY": ""}):
+            status, response = self.request(
+                "/api/availability?type=movie&title=Finding%20Nemo",
+            )
+        self.assertEqual(status, 503)
+        self.assertEqual(response, {"error": "Streaming availability is not configured."})
+
+    def test_streaming_availability_route_rejects_unsupported_media(self):
+        status, response = self.request(
+            "/api/availability?type=book&title=The%20Wild%20Robot",
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(response, {"error": "A valid film or series title is required."})
+
     def test_login_checks_password_and_signup_rejects_duplicate_username(self):
         self.request("/api/signup", {
             "username": "Parent.One",

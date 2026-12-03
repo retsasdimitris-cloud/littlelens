@@ -38,6 +38,12 @@ button { color: inherit; }
 .auth-form label { display: grid; gap: 6px; color: #60695f; font-size: 10px; font-weight: 600; }
 .auth-form input { width: 100%; height: 41px; padding: 0 11px; border: 1px solid #e1e2d9; border-radius: 3px; background: #fff; color: var(--ink); font-size: 12px; }
 .auth-form input:focus { outline: 2px solid #526b5530; border-color: #87977a; }
+.password-field { position: relative; }
+.password-field input { padding-right: 72px; }
+.password-toggle { position: absolute; top: 50%; right: 9px; padding: 4px; transform: translateY(-50%); border: 0; background: transparent; color: var(--green-dark); font-size: 10px; font-weight: 600; cursor: pointer; }
+.password-toggle:focus-visible { outline: 2px solid #526b5530; outline-offset: 2px; }
+.streaming-availability { margin: 12px 0 0; color: #596358; font-size: 10px; line-height: 1.5; }
+.streaming-availability strong { color: #394b3a; }
 .auth-password-hint { margin: -5px 0 0; color: #898f86; font-size: 9px; }
 .auth-submit { min-height: 42px; margin-top: 3px; border: 0; border-radius: 3px; background: var(--green-dark); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
 .auth-submit:hover { background: #263d2c; }
