@@ -93,10 +93,10 @@ const interfaceMessages = {
 let currentLanguage = readStoredJson("little-lens-language", "en");
 if (!interfaceMessages[currentLanguage]) currentLanguage = "en";
 Object.assign(interfaceMessages.en, {
-  film: "Film", book: "Book", creator: "Creator", titleOpenStart: "A clearer way", titleOpenEnd: "choose.", noFavoriteGenres: "No favorite genres yet", savedOnDevice: "Saved under {name} on this device.", footerDisclaimer: "Age guidance is a starting point, not a rulebook. Ratings vary by country, and every kid is different.", discoverWord: "Discover", resultGuide: "guide", resultGuides: "guides", starLabel: "{count} out of 5 stars", ageProfile: "Child's age", titleDialogClose: "Close title details", iconLanguage: "Language", pagination: "Pagination", pageNumber: "Page number", goToPage: "Go to page {page}", familyProfileTitle: "Your family<br /><span>profile.</span>", shortlistTitle: "Your family's<br /><span>shortlist.</span>", discoverTitleHtml: "A clearer way<br />to <span>choose.</span>", profileViewLabel: "PROFILE", profileViewKicker: "YOUR LENS", clearProfileSearches: "Clear", titleResultsKicker: "A FEW GOOD PLACES TO START", titleResultsHeading: "Popular with families", guideLabel: "guide", guidesLabel: "guides", titleDetailKicker: "FAMILY EXPERIENCES", titleDescriptionLabel: "Description", titleConsider: "Things to consider", firstProfile: "My child", ratingMovie: "Greek film classification not verified", ratingSeries: "Greek series rating not verified", ratingGame: "PEGI rating not verified", ratingBook: "No standard official book age rating", ratingCreator: "No channel-wide official rating", noTags: "No specific concerns are flagged in this guide. Check the local rating for full details.", profileAgeSummary: "Age {age} • {saved} saved titles • {likes} likes", searchAgeSummary: "guide age {age} or younger", searchResultIntro: "{count} {guideWord} for {name}.", profileAgeOption: "{age} · age {number}"
+  film: "Film", book: "Book", creator: "Creator", titleOpenStart: "A clearer way", titleOpenEnd: "choose.", noFavoriteGenres: "No favorite genres yet", savedOnDevice: "Shared with all signed-in accounts as {name}.", reviewPrivacy: "Reviews and ratings are shared with all signed-in accounts and show your username.", noFamilyNotes: "No reviews yet. Be the first to share one.", loadingReviews: "Loading shared reviews…", reviewLoadError: "Couldn't load shared reviews.", reviewSaveError: "Couldn't save your review. Please try again.", retryReviews: "Try again", updateReview: "Update review", footerDisclaimer: "Age guidance is a starting point, not a rulebook. Ratings vary by country, and every kid is different.", discoverWord: "Discover", resultGuide: "guide", resultGuides: "guides", starLabel: "{count} out of 5 stars", ageProfile: "Child's age", titleDialogClose: "Close title details", iconLanguage: "Language", pagination: "Pagination", pageNumber: "Page number", goToPage: "Go to page {page}", familyProfileTitle: "Your family<br /><span>profile.</span>", shortlistTitle: "Your family's<br /><span>shortlist.</span>", discoverTitleHtml: "A clearer way<br />to <span>choose.</span>", profileViewLabel: "PROFILE", profileViewKicker: "YOUR LENS", clearProfileSearches: "Clear", titleResultsKicker: "A FEW GOOD PLACES TO START", titleResultsHeading: "Popular with families", guideLabel: "guide", guidesLabel: "guides", titleDetailKicker: "FAMILY EXPERIENCES", titleDescriptionLabel: "Description", titleConsider: "Things to consider", firstProfile: "My child", ratingMovie: "Greek film classification not verified", ratingSeries: "Greek series rating not verified", ratingGame: "PEGI rating not verified", ratingBook: "No standard official book age rating", ratingCreator: "No channel-wide official rating", noTags: "No specific concerns are flagged in this guide. Check the local rating for full details.", profileAgeSummary: "Age {age} • {saved} saved titles • {likes} likes", searchAgeSummary: "guide age {age} or younger", searchResultIntro: "{count} {guideWord} for {name}.", profileAgeOption: "{age} · age {number}"
 });
 Object.assign(interfaceMessages.el, {
-  film: "Ταινία", book: "Βιβλίο", creator: "Δημιουργός", titleOpenStart: "Ένας πιο καθαρός τρόπος", titleOpenEnd: "να επιλέξετε.", noFavoriteGenres: "Δεν έχουν επιλεγεί αγαπημένα είδη", savedOnDevice: "Αποθηκεύτηκε για τον/την {name} σε αυτή τη συσκευή.", footerDisclaimer: "Οι ηλικιακές προτάσεις είναι αφετηρία, όχι κανόνας. Οι αξιολογήσεις διαφέρουν ανά χώρα και κάθε παιδί είναι διαφορετικό.", discoverWord: "Ανακάλυψη", resultGuide: "οδηγός", resultGuides: "οδηγοί", starLabel: "{count} από 5 αστέρια", ageProfile: "Ηλικία παιδιού", titleDialogClose: "Κλείσιμο λεπτομερειών τίτλου", iconLanguage: "Γλώσσα", pagination: "Σελιδοποίηση", pageNumber: "Αριθμός σελίδας", goToPage: "Μετάβαση στη σελίδα {page}", familyProfileTitle: "Η οικογένειά σας<br /><span>με τον δικό της φακό.</span>", shortlistTitle: "Η οικογενειακή σας<br /><span>λίστα.</span>", discoverTitleHtml: "Ένας πιο καθαρός<br />τρόπος να <span>επιλέξετε.</span>", profileViewLabel: "ΠΡΟΦΙΛ", profileViewKicker: "Ο ΔΙΚΟΣ ΣΑΣ ΦΑΚΟΣ", clearProfileSearches: "Εκκαθάριση", titleResultsKicker: "ΜΕΡΙΚΕΣ ΚΑΛΕΣ ΙΔΕΕΣ ΓΙΑ ΑΡΧΗ", titleResultsHeading: "Αγαπημένα των οικογενειών", guideLabel: "οδηγός", guidesLabel: "οδηγοί", titleDetailKicker: "ΕΜΠΕΙΡΙΕΣ ΟΙΚΟΓΕΝΕΙΩΝ", titleDescriptionLabel: "Περιγραφή", titleConsider: "Τι να λάβετε υπόψη", firstProfile: "Το παιδί μου", ratingMovie: "Δεν έχει επιβεβαιωθεί ελληνική κινηματογραφική κατάταξη", ratingSeries: "Δεν έχει επιβεβαιωθεί ελληνική αξιολόγηση σειράς", ratingGame: "Δεν έχει επιβεβαιωθεί αξιολόγηση PEGI", ratingBook: "Δεν υπάρχει ενιαία επίσημη ηλικιακή αξιολόγηση βιβλίων", ratingCreator: "Δεν υπάρχει επίσημη αξιολόγηση για όλο το κανάλι", noTags: "Δεν επισημαίνονται συγκεκριμένες ανησυχίες σε αυτόν τον οδηγό. Ελέγξτε την τοπική αξιολόγηση για λεπτομέρειες.", profileAgeSummary: "Ηλικία {age} • {saved} αποθηκευμένοι τίτλοι • {likes} αγαπημένοι", searchAgeSummary: "οδηγός για ηλικία {age} ή μικρότερη", searchResultIntro: "{count} {guideWord} για {name}.", profileAgeOption: "{age} · ηλικία {number}"
+  film: "Ταινία", book: "Βιβλίο", creator: "Δημιουργός", titleOpenStart: "Ένας πιο καθαρός τρόπος", titleOpenEnd: "να επιλέξετε.", noFavoriteGenres: "Δεν έχουν επιλεγεί αγαπημένα είδη", savedOnDevice: "Κοινοποιείται σε όλους τους συνδεδεμένους λογαριασμούς ως {name}.", reviewPrivacy: "Οι αξιολογήσεις και τα σχόλια κοινοποιούνται σε όλους τους συνδεδεμένους λογαριασμούς και εμφανίζουν το όνομα χρήστη σας.", noFamilyNotes: "Δεν υπάρχουν ακόμη αξιολογήσεις. Γράψτε την πρώτη.", loadingReviews: "Φόρτωση κοινόχρηστων αξιολογήσεων…", reviewLoadError: "Δεν ήταν δυνατή η φόρτωση των κοινόχρηστων αξιολογήσεων.", reviewSaveError: "Δεν ήταν δυνατή η αποθήκευση της αξιολόγησης. Δοκιμάστε ξανά.", retryReviews: "Δοκιμάστε ξανά", updateReview: "Ενημέρωση αξιολόγησης", footerDisclaimer: "Οι ηλικιακές προτάσεις είναι αφετηρία, όχι κανόνας. Οι αξιολογήσεις διαφέρουν ανά χώρα και κάθε παιδί είναι διαφορετικό.", discoverWord: "Ανακάλυψη", resultGuide: "οδηγός", resultGuides: "οδηγοί", starLabel: "{count} από 5 αστέρια", ageProfile: "Ηλικία παιδιού", titleDialogClose: "Κλείσιμο λεπτομερειών τίτλου", iconLanguage: "Γλώσσα", pagination: "Σελιδοποίηση", pageNumber: "Αριθμός σελίδας", goToPage: "Μετάβαση στη σελίδα {page}", familyProfileTitle: "Η οικογένειά σας<br /><span>με τον δικό της φακό.</span>", shortlistTitle: "Η οικογενειακή σας<br /><span>λίστα.</span>", discoverTitleHtml: "Ένας πιο καθαρός<br />τρόπος να <span>επιλέξετε.</span>", profileViewLabel: "ΠΡΟΦΙΛ", profileViewKicker: "Ο ΔΙΚΟΣ ΣΑΣ ΦΑΚΟΣ", clearProfileSearches: "Εκκαθάριση", titleResultsKicker: "ΜΕΡΙΚΕΣ ΚΑΛΕΣ ΙΔΕΕΣ ΓΙΑ ΑΡΧΗ", titleResultsHeading: "Αγαπημένα των οικογενειών", guideLabel: "οδηγός", guidesLabel: "οδηγοί", titleDetailKicker: "ΕΜΠΕΙΡΙΕΣ ΟΙΚΟΓΕΝΕΙΩΝ", titleDescriptionLabel: "Περιγραφή", titleConsider: "Τι να λάβετε υπόψη", firstProfile: "Το παιδί μου", ratingMovie: "Δεν έχει επιβεβαιωθεί ελληνική κινηματογραφική κατάταξη", ratingSeries: "Δεν έχει επιβεβαιωθεί ελληνική αξιολόγηση σειράς", ratingGame: "Δεν έχει επιβεβαιωθεί αξιολόγηση PEGI", ratingBook: "Δεν υπάρχει ενιαία επίσημη ηλικιακή αξιολόγηση βιβλίων", ratingCreator: "Δεν υπάρχει επίσημη αξιολόγηση για όλο το κανάλι", noTags: "Δεν επισημαίνονται συγκεκριμένες ανησυχίες σε αυτόν τον οδηγό. Ελέγξτε την τοπική αξιολόγηση για λεπτομέρειες.", profileAgeSummary: "Ηλικία {age} • {saved} αποθηκευμένοι τίτλοι • {likes} αγαπημένοι", searchAgeSummary: "οδηγός για ηλικία {age} ή μικρότερη", searchResultIntro: "{count} {guideWord} για {name}.", profileAgeOption: "{age} · ηλικία {number}"
 });
 function t(key, values = {}) {
   let message = interfaceMessages[currentLanguage][key] || interfaceMessages.en[key] || key;
@@ -311,6 +311,12 @@ function applyTranslations(root = document.body) {
     const selected = button.dataset.language === currentLanguage;
     button.classList.toggle("is-active", selected);
     button.setAttribute("aria-pressed", String(selected));
+  });
+  document.querySelectorAll("#profile-form [data-profile-next]").forEach((button) => {
+    button.textContent = currentLanguage === "el" ? "Επόμενο" : "Next";
+  });
+  document.querySelectorAll("#profile-form [data-profile-back]").forEach((button) => {
+    button.textContent = currentLanguage === "el" ? "Πίσω" : "Back";
   });
   const pageTitle = document.querySelector("#page-title");
   if (pageTitle) {
@@ -553,32 +559,87 @@ function readStoredJson(key, fallback) {
     return fallback;
   }
 }
-let parentAccount = readStoredJson("little-lens-parent-account", { ...defaultParentAccount });
-let authenticatedUser = null;
-parentAccount = {
-  ...defaultParentAccount,
-  ...parentAccount,
-  name: String(parentAccount?.name || "").trim() || defaultParentAccount.name,
-  avatar: parentAvatarOptions.includes(parentAccount?.avatar) ? parentAccount.avatar : defaultParentAccount.avatar,
+const legacyAccountStorageKeys = {
+  parentAccount: "little-lens-parent-account",
+  profiles: "little-lens-profiles",
+  activeProfile: "little-lens-active-profile",
+  profileSetupComplete: "little-lens-profile-setup-complete",
 };
-let profiles = readStoredJson("little-lens-profiles", [defaultProfile]);
-if (!Array.isArray(profiles) || !profiles.length) profiles = [{ ...defaultProfile }];
-profiles = profiles.map((profile, index) => ({
-  ...defaultProfile,
-  ...profile,
-  id: profile.id || `child-${index + 1}`,
-  age: Math.min(18, Math.max(2, Number(profile.age) || 8)),
-  avatar: profileAvatarOptions.includes(profile.avatar) ? profile.avatar : defaultProfile.avatar,
-  genres: migrateGenrePreferences(profile.genres),
-  avoid: Array.isArray(profile.avoid) ? profile.avoid : [],
-  learning: Array.isArray(profile.learning) ? profile.learning.filter((goal) => learningGoalOptions[goal]) : [],
-  likes: Array.isArray(profile.likes) ? profile.likes : [],
-  searches: Array.isArray(profile.searches) ? profile.searches : [],
-}));
+let activeAccountStoragePrefix = null;
+
+function getAccountStoragePrefix(username) {
+  return `little-lens-account-${encodeURIComponent(username.trim().toLowerCase())}-`;
+}
+
+function accountStorageKey(key) {
+  return activeAccountStoragePrefix
+    ? `${activeAccountStoragePrefix}${key}`
+    : legacyAccountStorageKeys[key];
+}
+
+function readAccountData(key, fallback) {
+  return readStoredJson(accountStorageKey(key), fallback);
+}
+
+function writeAccountData(key, value) {
+  localStorage.setItem(accountStorageKey(key), JSON.stringify(value));
+}
+
+function normalizeParentAccount(account) {
+  return {
+    ...defaultParentAccount,
+    ...account,
+    name: String(account?.name || "").trim() || defaultParentAccount.name,
+    avatar: parentAvatarOptions.includes(account?.avatar) ? account.avatar : defaultParentAccount.avatar,
+  };
+}
+
+function normalizeProfiles(storedProfiles) {
+  let nextProfiles = storedProfiles;
+  if (!Array.isArray(nextProfiles) || !nextProfiles.length) nextProfiles = [{ ...defaultProfile }];
+  return nextProfiles.map((profile, index) => ({
+    ...defaultProfile,
+    ...profile,
+    id: profile.id || `child-${index + 1}`,
+    age: Math.min(18, Math.max(2, Number(profile.age) || 8)),
+    avatar: profileAvatarOptions.includes(profile.avatar) ? profile.avatar : defaultProfile.avatar,
+    genres: migrateGenrePreferences(profile.genres),
+    avoid: Array.isArray(profile.avoid) ? profile.avoid : [],
+    learning: Array.isArray(profile.learning) ? profile.learning.filter((goal) => learningGoalOptions[goal]) : [],
+    likes: Array.isArray(profile.likes) ? profile.likes : [],
+    searches: Array.isArray(profile.searches) ? profile.searches : [],
+  }));
+}
+
+function activateAccount(username) {
+  const prefix = getAccountStoragePrefix(username);
+  const legacyAccount = readStoredJson(legacyAccountStorageKeys.parentAccount, {});
+  const legacyOwner = String(legacyAccount?.name || "").trim();
+  if (legacyOwner.toLowerCase() === username.toLowerCase()) {
+    Object.entries(legacyAccountStorageKeys).forEach(([key, legacyKey]) => {
+      if (localStorage.getItem(`${prefix}${key}`) !== null) return;
+      const value = localStorage.getItem(legacyKey);
+      if (value !== null) localStorage.setItem(`${prefix}${key}`, value);
+    });
+  }
+  activeAccountStoragePrefix = prefix;
+  parentAccount = normalizeParentAccount(readAccountData("parentAccount", defaultParentAccount));
+  profiles = normalizeProfiles(readAccountData("profiles", [defaultProfile]));
+  activeProfileId = readAccountData("activeProfile", profiles[0].id);
+  if (!profiles.some((profile) => profile.id === activeProfileId)) activeProfileId = profiles[0].id;
+}
+
+let parentAccount = normalizeParentAccount(readStoredJson("little-lens-parent-account", { ...defaultParentAccount }));
+let authenticatedUser = null;
+let profiles = normalizeProfiles(readStoredJson("little-lens-profiles", [defaultProfile]));
 let activeProfileId = readStoredJson("little-lens-active-profile", profiles[0].id);
 if (!profiles.some((profile) => profile.id === activeProfileId)) activeProfileId = profiles[0].id;
 const state = { query: "", type: "all", view: "discover", page: 1 };
-const titleReviews = readStoredJson("little-lens-reviews", {});
+const titleReviews = {};
+const loadedTitleReviewKeys = new Set();
+const loadingTitleReviewKeys = new Set();
+const titleReviewErrors = new Map();
+let titleReviewCacheGeneration = 0;
 
 function getParentName() {
   return authenticatedUser?.username || String(parentAccount?.name || "").trim() || defaultParentAccount.name;
@@ -589,7 +650,7 @@ function getParentAvatar() {
 }
 
 function persistParentAccount() {
-  localStorage.setItem("little-lens-parent-account", JSON.stringify(parentAccount));
+  writeAccountData("parentAccount", parentAccount);
 }
 
 const authGate = document.querySelector("#auth-gate");
@@ -625,13 +686,32 @@ async function postAuthRequest(path, payload) {
     headers: payload ? { "Content-Type": "application/json" } : {},
     body: payload ? JSON.stringify(payload) : undefined,
   });
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(t("authServerUnavailable"));
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error(t("authServerUnavailable"));
+  }
   if (!response.ok) throw new Error(data.error || t("authServerUnavailable"));
   return data;
 }
 
 function enterAuthenticatedApp(user) {
   if (!user || typeof user.username !== "string") throw new Error("The account server returned an invalid session.");
+  if (authenticatedUser?.username !== user.username) clearTitleReviewCache();
+  if (activeAccountStoragePrefix !== getAccountStoragePrefix(user.username)) {
+    activateAccount(user.username);
+    state.query = "";
+    state.type = "all";
+    state.view = "discover";
+    state.page = 1;
+    searchInput.value = "";
+    document.querySelectorAll(".filter-chip").forEach((button) => button.classList.toggle("active", button.dataset.type === "all"));
+    document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("is-active", button.dataset.view === "discover"));
+  }
   authenticatedUser = { username: user.username };
   parentAccount = { ...parentAccount, name: user.username };
   persistParentAccount();
@@ -639,7 +719,7 @@ function enterAuthenticatedApp(user) {
   appShell.hidden = false;
   authGate.hidden = true;
   render();
-  if (!readStoredJson("little-lens-profile-setup-complete", false) && !welcomeDialog.open) welcomeDialog.showModal();
+  if (!readAccountData("profileSetupComplete", false) && !welcomeDialog.open) welcomeDialog.showModal();
 }
 
 async function restoreAuthentication() {
@@ -755,8 +835,8 @@ function getGreekRatingStatus(item) {
 }
 
 function persistProfiles() {
-  localStorage.setItem("little-lens-profiles", JSON.stringify(profiles));
-  localStorage.setItem("little-lens-active-profile", JSON.stringify(activeProfileId));
+  writeAccountData("profiles", profiles);
+  writeAccountData("activeProfile", activeProfileId);
 }
 
 function itemSearchText(item) {
@@ -998,50 +1078,138 @@ function getReviews(item) {
   return Array.isArray(reviews) ? reviews : [];
 }
 
+function clearTitleReviewCache() {
+  titleReviewCacheGeneration += 1;
+  Object.keys(titleReviews).forEach((key) => delete titleReviews[key]);
+  loadedTitleReviewKeys.clear();
+  loadingTitleReviewKeys.clear();
+  titleReviewErrors.clear();
+}
+
+async function loadTitleReviews(item) {
+  const key = titleKey(item);
+  if (loadedTitleReviewKeys.has(key) || loadingTitleReviewKeys.has(key) || titleReviewErrors.has(key)) return;
+  const generation = titleReviewCacheGeneration;
+  loadingTitleReviewKeys.add(key);
+  try {
+    const response = await fetch(`/api/reviews?title_key=${encodeURIComponent(key)}`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(t("reviewLoadError"));
+    }
+    if (generation !== titleReviewCacheGeneration) return;
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(t("reviewLoadError"));
+    if (!response.ok) throw new Error(data.error || t("reviewLoadError"));
+    if (!Array.isArray(data.reviews)) throw new Error(t("reviewLoadError"));
+    titleReviews[key] = data.reviews;
+    loadedTitleReviewKeys.add(key);
+    titleReviewErrors.delete(key);
+  } catch (error) {
+    if (generation === titleReviewCacheGeneration) titleReviewErrors.set(key, error.message || t("reviewLoadError"));
+  } finally {
+    if (generation === titleReviewCacheGeneration) {
+      loadingTitleReviewKeys.delete(key);
+      if (document.querySelector("#title-dialog").open && activeTitleDetails && titleKey(activeTitleDetails) === key) {
+        showTitleDetails(activeTitleDetails);
+      }
+    }
+  }
+}
+
 function renderReviews(item) {
+  const key = titleKey(item);
   const reviews = getReviews(item);
+  const ownReview = reviews.find((review) => review.isOwn);
   const average = reviews.length ? (reviews.reduce((sum, review) => sum + review.score, 0) / reviews.length).toFixed(1) : null;
   const reviewCards = reviews.length
-    ? reviews.slice().reverse().map((review) => {
-        const reviewAuthorName = review.reviewerName || review.profileName || getParentName();
-        return `<article class="family-review"><div class="review-heading"><strong>${escapeHtml(reviewAuthorName)}</strong><span class="review-stars" aria-label="${currentLanguage === "el" ? `${review.score} από 5 αστέρια` : `${review.score} out of 5 stars`}">${"★".repeat(review.score)}${"☆".repeat(5 - review.score)}</span></div><p class="review-fit">${escapeHtml(localizeTerm(review.fit))}</p><p class="review-comment">${escapeHtml(review.comment)}</p><time>${escapeHtml(new Date(review.createdAt).toLocaleDateString(currentLanguage === "el" ? "el-GR" : "en-US"))}</time></article>`;
+    ? reviews.map((review) => {
+        const reviewDate = new Date(review.createdAt);
+        const reviewAuthorName = review.reviewerName || getParentName();
+        return `<article class="family-review"><div class="review-heading"><strong>${escapeHtml(reviewAuthorName)}</strong><span class="review-stars" aria-label="${currentLanguage === "el" ? `${review.score} από 5 αστέρια` : `${review.score} out of 5 stars`}">${"★".repeat(review.score)}${"☆".repeat(5 - review.score)}</span></div><p class="review-fit">${escapeHtml(localizeTerm(review.fit))}</p><p class="review-comment">${escapeHtml(review.comment)}</p><time>${escapeHtml(reviewDate.toLocaleDateString(currentLanguage === "el" ? "el-GR" : "en-US"))}</time></article>`;
       }).join("")
-    : `<p class="reviews-empty">${t("noFamilyNotes", { name: escapeHtml(getActiveProfile().name) })}</p>`;
+    : `<p class="reviews-empty">${t("noFamilyNotes")}</p>`;
+  const reviewList = loadedTitleReviewKeys.has(key)
+    ? reviewCards
+    : titleReviewErrors.has(key)
+      ? `<p class="reviews-empty">${escapeHtml(titleReviewErrors.get(key))} <button type="button" id="review-retry-button">${t("retryReviews")}</button></p>`
+      : `<p class="reviews-empty">${t("loadingReviews")}</p>`;
+  const formDisabled = loadingTitleReviewKeys.has(key) ? "disabled" : "";
+  const fitOptions = [
+    ["Not a fit", "notFit"],
+    ["Poor fit", "poorFit"],
+    ["Mixed fit", "mixedFit"],
+    ["Good fit", "goodFit"],
+    ["Great fit", "greatFit"],
+  ];
+  const ratingExplanation = currentLanguage === "el"
+    ? "Βαθμολογήστε πόσο σας άρεσε αυτή η επιλογή."
+    : "Rate how much you liked this choice.";
+  const fitExplanation = currentLanguage === "el"
+    ? "Βαθμολογήστε πόσο πιστά ο οδηγός αποτυπώνει το περιεχόμενο αυτής της επιλογής."
+    : "Rate how accurately the guide reflects this choice's content.";
 
   return `<section class="review-section" aria-labelledby="reviews-title">
-    <div class="review-section-heading"><div><p class="eyebrow">${t("familyExperiences")}</p><h3 id="reviews-title">${t("ratingsNotes")}</h3></div><p class="review-average">${average ? `<strong>${average}</strong><span class="review-stars" aria-label="${currentLanguage === "el" ? `Μέσος όρος ${average} από 5 αστέρια` : `Average ${average} out of 5 stars`}">${"★".repeat(Math.round(Number(average)))}${"☆".repeat(5 - Math.round(Number(average)))}</span><small>${reviews.length} ${currentLanguage === "el" ? "σημειώσεις" : reviews.length === 1 ? "note" : "notes"}</small>` : t("noRatings")}</p></div>
-    <p class="review-privacy-note">These notes are saved in this browser only. They are not shared with other families.</p>
-    <div class="review-list">${reviewCards}</div>
+    <div class="review-section-heading"><div><p class="eyebrow">${t("familyExperiences")}</p><h3 id="reviews-title">${t("ratingsNotes")}</h3></div><p class="review-average">${average ? `<strong>${average}</strong><span class="review-stars" aria-label="${currentLanguage === "el" ? `Μέσος όρος ${average} από 5 αστέρια` : `Average ${average} out of 5 stars`}">${"★".repeat(Math.round(Number(average)))}${"☆".repeat(5 - Math.round(Number(average)))}</span><small>${reviews.length} ${currentLanguage === "el" ? "αξιολογήσεις" : reviews.length === 1 ? "review" : "reviews"}</small>` : t("noRatings")}</p></div>
+    <p class="review-privacy-note">${t("reviewPrivacy")}</p>
+    <div class="review-list">${reviewList}</div>
     <form id="review-form" class="review-form">
-      <h4>How did it fit your child?</h4>
-      <p class="review-helper">Select one to five stars.</p>
-      <fieldset class="star-rating"><legend>Your rating</legend><div class="star-options">${[5, 4, 3, 2, 1].map((score) => `<label title="${score} ${score === 1 ? "star" : "stars"}"><input type="radio" name="review-rating" value="${score}" aria-label="${score} ${score === 1 ? "star" : "stars"}" required><span aria-hidden="true">★</span></label>`).join("")}</div></fieldset>
-      <label class="review-fit-label">${t("overallFit")}<select name="fit" required><option value="" selected disabled>${t("chooseFit")}</option><option value="Not a fit">1 ${t("oneStar")} — ${t("notFit")}</option><option value="Poor fit">2 ${t("manyStars")} — ${t("poorFit")}</option><option value="Mixed fit">3 ${t("manyStars")} — ${t("mixedFit")}</option><option value="Good fit">4 ${t("manyStars")} — ${t("goodFit")}</option><option value="Great fit">5 ${t("manyStars")} — ${t("greatFit")}</option></select></label>
-      <label class="review-comment-label">Your comment<textarea name="comment" maxlength="600" required placeholder="What worked well, or what should another family know?" rows="3"></textarea></label>
-      <div class="review-form-footer"><span>Saved under ${escapeHtml(getParentName())} on this device.</span><button type="submit">Save note</button></div>
+      <h4>${t("reviewPrompt")}</h4>
+      <p class="review-helper">${t("selectStars")}</p>
+      <fieldset class="star-rating" ${formDisabled}><legend>${t("yourRating")} <span class="review-field-explanation">${ratingExplanation}</span></legend><div class="star-options">${[5, 4, 3, 2, 1].map((score) => `<label title="${score} ${score === 1 ? t("oneStar") : t("manyStars")}"><input type="radio" name="review-rating" value="${score}" aria-label="${score} ${score === 1 ? t("oneStar") : t("manyStars")}" ${ownReview?.score === score ? "checked" : ""} required><span aria-hidden="true">★</span></label>`).join("")}</div></fieldset>
+      <label class="review-fit-label"><span class="review-fit-heading">${t("overallFit")} <span class="review-field-explanation">${fitExplanation}</span></span><select name="fit" required ${formDisabled}><option value="" disabled ${ownReview ? "" : "selected"}>${t("chooseFit")}</option>${fitOptions.map(([value, label]) => `<option value="${value}" ${ownReview?.fit === value ? "selected" : ""}>${t(label)}</option>`).join("")}</select></label>
+      <label class="review-comment-label">${t("commentLabel")}<textarea name="comment" maxlength="600" required placeholder="${t("commentPlaceholder")}" rows="3" ${formDisabled}>${escapeHtml(ownReview?.comment || "")}</textarea></label>
+      <p id="review-message" class="review-message" role="status" aria-live="polite"></p>
+      <div class="review-form-footer"><span>${t("savedOnDevice", { name: escapeHtml(getParentName()) })}</span><button type="submit" ${formDisabled}>${ownReview ? t("updateReview") : t("saveNote")}</button></div>
     </form>
   </section>`;
 }
 
-function submitReview(item, form) {
+async function submitReview(item, form) {
   const formData = new FormData(form);
   const score = Number(formData.get("review-rating"));
+  const fit = String(formData.get("fit") || "");
   const comment = String(formData.get("comment") || "").trim();
-  if (!score || !comment) return;
+  if (!score || !fit || !comment) return;
   const key = titleKey(item);
-  const reviews = getReviews(item);
-  reviews.push({
-    profileId: getActiveProfile().id,
-    profileName: getActiveProfile().name,
-    reviewerName: getParentName(),
-    score,
-    fit: String(formData.get("fit")),
-    comment,
-    createdAt: new Date().toISOString(),
-  });
-  titleReviews[key] = reviews;
-  localStorage.setItem("little-lens-reviews", JSON.stringify(titleReviews));
-  showTitleDetails(item);
+  const generation = titleReviewCacheGeneration;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const reviewMessage = form.querySelector("#review-message");
+  submitButton.disabled = true;
+  reviewMessage.textContent = "";
+  reviewMessage.classList.remove("is-error");
+  try {
+    const response = await fetch("/api/reviews", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ titleKey: key, title: item.title, score, fit, comment }),
+    });
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(t("reviewSaveError"));
+    }
+    if (generation !== titleReviewCacheGeneration) return;
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(t("reviewSaveError"));
+    if (!response.ok) throw new Error(data.error || t("reviewSaveError"));
+    if (!data.review || typeof data.review !== "object") throw new Error(t("reviewSaveError"));
+    titleReviews[key] = [...getReviews(item).filter((review) => !review.isOwn), data.review]
+      .sort((first, second) => second.createdAt - first.createdAt);
+    loadedTitleReviewKeys.add(key);
+    titleReviewErrors.delete(key);
+    showTitleDetails(item);
+  } catch (error) {
+    if (generation !== titleReviewCacheGeneration) return;
+    reviewMessage.textContent = error.message || t("reviewSaveError");
+    reviewMessage.classList.add("is-error");
+    submitButton.disabled = false;
+  }
 }
 
 function getVisibleTitles(correctedTitles = []) {
@@ -1640,12 +1808,50 @@ document.querySelectorAll(".nav-link").forEach((button) => button.addEventListen
 
 const profileDialog = document.querySelector("#profile-dialog");
 let editingProfileId = activeProfileId;
+let profileWizardEnabled = false;
+let currentProfileStep = 1;
+
+function updateProfileWizard() {
+  const layout = document.querySelector(".profile-editor-layout");
+  const progress = document.querySelector("#profile-progress");
+  layout.classList.toggle("is-wizard", profileWizardEnabled);
+  progress.hidden = !profileWizardEnabled;
+  document.querySelectorAll("[data-profile-step]").forEach((section) => {
+    section.hidden = profileWizardEnabled && Number(section.dataset.profileStep) !== currentProfileStep;
+  });
+  document.querySelectorAll("[data-profile-next], [data-profile-back], #wizard-add-profile-button").forEach((button) => {
+    button.hidden = !profileWizardEnabled;
+  });
+  document.querySelector("#profile-progress-label").textContent = `Step ${currentProfileStep} of 4`;
+  document.querySelectorAll("[data-progress-step]").forEach((step) => {
+    const number = Number(step.dataset.progressStep);
+    step.classList.toggle("is-current", number === currentProfileStep);
+    step.classList.toggle("is-complete", number < currentProfileStep);
+    if (number === currentProfileStep) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  });
+}
+
+function goToProfileStep(step) {
+  if (step > currentProfileStep) {
+    const requiredFields = [document.querySelector("#profile-name"), document.querySelector("#profile-age")];
+    const nameInput = requiredFields[0];
+    nameInput.setCustomValidity(nameInput.value.trim() ? "" : "Enter the child's name.");
+    const invalidField = requiredFields.find((field) => !field.reportValidity());
+    if (invalidField) return;
+  }
+  currentProfileStep = Math.min(4, Math.max(1, step));
+  updateProfileWizard();
+  profileDialog.scrollTop = 0;
+}
 
 function renderProfileList() {
   document.querySelector("#profile-list").innerHTML = profiles.map((profile) => `<button class="profile-list-item${profile.id === editingProfileId ? " selected" : ""}" type="button" data-edit-profile="${escapeHtml(profile.id)}"><span class="profile-avatar" aria-hidden="true">${escapeHtml(profile.avatar || defaultProfile.avatar)}</span><span>${escapeHtml(profile.name)}<small>${currentLanguage === "el" ? "Ηλικία" : "Age"} ${profile.age}</small></span></button>`).join("");
 }
 
-function renderProfileEditor(profile) {
+function renderProfileEditor(profile, wizard = profileWizardEnabled) {
+  profileWizardEnabled = wizard;
+  currentProfileStep = 1;
   editingProfileId = profile?.id || null;
   const form = document.querySelector("#profile-form");
   form.reset();
@@ -1667,11 +1873,12 @@ function renderProfileEditor(profile) {
   document.querySelector("#delete-profile-button").disabled = !profile || profiles.length <= 1;
   document.querySelector("#clear-learning-button").disabled = !profile || (!profile.likes.length && !profile.searches.length);
   renderProfileList();
+  updateProfileWizard();
   applyTranslations(document.querySelector("#profile-dialog"));
 }
 
-function openProfileDialog(profile = getActiveProfile()) {
-  renderProfileEditor(profile);
+function openProfileDialog(profile = getActiveProfile(), wizard = false) {
+  renderProfileEditor(profile, wizard);
   applyTranslations(document.querySelector("#profile-dialog"));
   if (!profileDialog.open) profileDialog.showModal();
 }
@@ -1713,16 +1920,25 @@ document.querySelector("#parent-name").addEventListener("input", (event) => {
   persistParentAccount();
 });
 
-document.querySelector("#profile-manage-button").addEventListener("click", () => openProfileDialog());
-document.querySelector("#add-profile-button").addEventListener("click", () => renderProfileEditor(null));
+document.querySelector("#profile-manage-button").addEventListener("click", () => openProfileDialog(getActiveProfile(), true));
+document.querySelectorAll("#add-profile-button, #wizard-add-profile-button").forEach((button) => {
+  button.addEventListener("click", () => renderProfileEditor(null, profileWizardEnabled));
+});
 document.querySelector("#profile-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-edit-profile]");
   const profile = profiles.find((item) => item.id === button?.dataset.editProfile);
-  if (profile) renderProfileEditor(profile);
+  if (profile) renderProfileEditor(profile, profileWizardEnabled);
 });
+
+document.querySelector("#profile-form").addEventListener("click", (event) => {
+  if (event.target.closest("[data-profile-next]")) goToProfileStep(currentProfileStep + 1);
+  if (event.target.closest("[data-profile-back]")) goToProfileStep(currentProfileStep - 1);
+});
+document.querySelector("#profile-name").addEventListener("input", (event) => event.target.setCustomValidity(""));
 
 document.querySelector("#profile-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (profileWizardEnabled && currentProfileStep !== 4) return;
   parentAccount = {
     ...parentAccount,
     name: authenticatedUser?.username || document.querySelector("#parent-name").value.trim() || defaultParentAccount.name,
@@ -1743,7 +1959,7 @@ document.querySelector("#profile-form").addEventListener("submit", (event) => {
   else profiles.push(updatedProfile);
   activeProfileId = updatedProfile.id;
   persistProfiles();
-  localStorage.setItem("little-lens-profile-setup-complete", JSON.stringify(true));
+  writeAccountData("profileSetupComplete", true);
   profileDialog.close();
   render();
 });
@@ -1753,6 +1969,7 @@ results.addEventListener("click", async (event) => {
   try {
     await postAuthRequest("/api/logout");
     authenticatedUser = null;
+    clearTitleReviewCache();
     appShell.hidden = true;
     authGate.hidden = false;
     loginForm.reset();
@@ -1921,6 +2138,7 @@ let activeTitleDetails = null;
 
 function showTitleDetails(item) {
   activeTitleDetails = item;
+  void loadTitleReviews(item);
   const positives = item.tags.filter((tag) => !themeNotes[tag]?.concern);
   const concerns = item.tags.filter((tag) => themeNotes[tag]?.concern);
   const ageInfo = getAgeInfo(item);
@@ -2018,6 +2236,10 @@ function showTitleDetails(item) {
   reviewForm.addEventListener("submit", (event) => {
     event.preventDefault();
     submitReview(item, reviewForm);
+  });
+  document.querySelector("#review-retry-button")?.addEventListener("click", () => {
+    titleReviewErrors.delete(titleKey(item));
+    showTitleDetails(item);
   });
   const titleDialog = document.querySelector("#title-dialog");
   if (!titleDialog.open) titleDialog.showModal();

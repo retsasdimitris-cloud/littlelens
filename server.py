@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
@@ -21,6 +21,8 @@ PASSWORD_SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32, "maxmem": 64 * 1024 
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{2,31}$")
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 AUTH_ATTEMPTS = {}
+REVIEW_FITS = {"Not a fit", "Poor fit", "Mixed fit", "Good fit", "Great fit"}
+TITLE_TYPES = {"movie", "series", "game", "book", "creator"}
 DB_SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
@@ -36,6 +38,17 @@ CREATE TABLE IF NOT EXISTS sessions (
     expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+CREATE TABLE IF NOT EXISTS reviews (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title_key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    score INTEGER NOT NULL CHECK(score BETWEEN 1 AND 5),
+    fit TEXT NOT NULL CHECK(fit IN ('Not a fit', 'Poor fit', 'Mixed fit', 'Good fit', 'Great fit')),
+    comment TEXT NOT NULL CHECK(length(comment) BETWEEN 1 AND 600),
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, title_key)
+);
+CREATE INDEX IF NOT EXISTS reviews_by_title ON reviews(title_key, created_at);
 """
 
 
@@ -182,6 +195,36 @@ class AuthHandler(SimpleHTTPRequestHandler):
             user = self.client_session()
             self.send_json(200, {"authenticated": bool(user), "username": user["username"] if user else None})
             return
+        if path == "/api/reviews":
+            user = self.client_session()
+            if not user:
+                self.send_json(401, {"error": "Please sign in to view reviews."})
+                return
+            title_key = parse_qs(urlsplit(self.path).query).get("title_key", [""])[0]
+            title_type, separator, title = title_key.partition(":")
+            if not separator or title_type not in TITLE_TYPES or not title or len(title) > 250:
+                self.send_json(400, {"error": "A valid title is required."})
+                return
+            with database_connection() as connection:
+                rows = connection.execute(
+                    """SELECT reviews.title, reviews.score, reviews.fit, reviews.comment,
+                              reviews.created_at, users.username
+                       FROM reviews JOIN users ON users.id = reviews.user_id
+                       WHERE reviews.title_key = ?
+                       ORDER BY reviews.created_at DESC, users.username COLLATE NOCASE""",
+                    (title_key,),
+                ).fetchall()
+            reviews = [{
+                "title": row["title"],
+                "reviewerName": row["username"],
+                "score": row["score"],
+                "fit": row["fit"],
+                "comment": row["comment"],
+                "createdAt": row["created_at"],
+                "isOwn": row["username"].casefold() == user["username"].casefold(),
+            } for row in rows]
+            self.send_json(200, {"reviews": reviews})
+            return
         if path.startswith("/api/"):
             self.send_json(404, {"error": "Not found."})
             return
@@ -189,7 +232,7 @@ class AuthHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in {"/api/signup", "/api/login", "/api/logout"}:
+        if path not in {"/api/signup", "/api/login", "/api/logout", "/api/reviews"}:
             self.send_json(404, {"error": "Not found."})
             return
         if not self.request_is_same_origin():
@@ -215,6 +258,63 @@ class AuthHandler(SimpleHTTPRequestHandler):
                     + ("; Secure" if os.environ.get("LITTLELENS_COOKIE_SECURE") == "1" else ""),
                 )],
             )
+            return
+        if path == "/api/reviews":
+            user = self.client_session()
+            if not user:
+                self.send_json(401, {"error": "Please sign in to save a review."})
+                return
+            try:
+                payload = self.read_json()
+            except ValueError as error:
+                self.send_json(400, {"error": str(error)})
+                return
+            title_key = str(payload.get("titleKey", "")).strip()
+            title_type, separator, title = title_key.partition(":")
+            submitted_title = str(payload.get("title", "")).strip()
+            score = payload.get("score")
+            fit = payload.get("fit")
+            comment = str(payload.get("comment", "")).strip()
+            if (
+                not separator
+                or title_type not in TITLE_TYPES
+                or not title
+                or len(title) > 250
+                or submitted_title != title
+            ):
+                self.send_json(400, {"error": "A valid title is required."})
+                return
+            if not isinstance(score, int) or isinstance(score, bool) or not 1 <= score <= 5:
+                self.send_json(400, {"error": "Choose a rating from one to five stars."})
+                return
+            if not isinstance(fit, str) or fit not in REVIEW_FITS:
+                self.send_json(400, {"error": "Choose an overall fit rating."})
+                return
+            if not comment or len(comment) > 600:
+                self.send_json(400, {"error": "Comments must be between 1 and 600 characters."})
+                return
+            created_at = int(time.time() * 1000)
+            with database_connection() as connection:
+                connection.execute(
+                    """INSERT INTO reviews (user_id, title_key, title, score, fit, comment, created_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)
+                       ON CONFLICT(user_id, title_key) DO UPDATE SET
+                           title = excluded.title,
+                           score = excluded.score,
+                           fit = excluded.fit,
+                           comment = excluded.comment,
+                           created_at = excluded.created_at""",
+                    (user["id"], title_key, title, score, fit, comment, created_at),
+                )
+            self.send_json(200, {"review": {
+                "title": title,
+                "reviewerName": user["username"],
+                "score": score,
+                "fit": fit,
+                "comment": comment,
+                "createdAt": created_at,
+                "isOwn": True,
+            }})
             return
         if self.auth_rate_limited():
             self.send_json(429, {"error": "Too many attempts. Please wait a few minutes and try again."})

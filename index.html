@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261202-session-check" />
-    <script src="app.js?v=20261202-session-check" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261203-shared-reviews" />
+    <script src="app.js?v=20261203-review-guidance" defer></script>
   </head>
   <body>
     <main id="auth-loading" class="auth-loading" aria-label="Checking your sign-in">
@@ -42,7 +42,7 @@
           <button class="auth-submit" type="submit" data-i18n="authLoginSubmit">Log in</button>
         </form>
         <form id="signup-form" class="auth-form" hidden>
-          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,31}" /></label>
+          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required minlength="3" maxlength="32" /></label>
           <label><span data-i18n="authEmail">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
           <label><span data-i18n="authPassword">Password</span><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" /></label>
           <p class="auth-password-hint" data-i18n="authPasswordHint">Use at least 12 characters.</p>
@@ -174,26 +174,50 @@
       <p class="eyebrow">A LENS FOR EVERY KID</p>
       <h2 id="profile-dialog-title">Child profiles</h2>
       <div class="profile-editor-layout">
+        <form id="profile-form" class="profile-form">
+          <div id="profile-progress" class="profile-progress" hidden>
+            <p id="profile-progress-label" aria-live="polite">Step 1 of 4</p>
+            <ol>
+              <li data-progress-step="1" aria-label="Step 1">1</li>
+              <li data-progress-step="2" aria-label="Step 2">2</li>
+              <li data-progress-step="3" aria-label="Step 3">3</li>
+              <li data-progress-step="4" aria-label="Step 4">4</li>
+            </ol>
+          </div>
+          <section class="profile-step" data-profile-step="1">
+            <div class="profile-basics">
+              <label>Parent account username<input id="parent-name" name="parent-name" maxlength="40" placeholder="e.g. Sam Taylor" readonly /></label>
+              <label>Child's name<input id="profile-name" name="name" maxlength="32" required placeholder="e.g. Alex" /></label>
+              <label>Age<input id="profile-age" name="age" type="number" min="2" max="18" required /></label>
+            </div>
+            <fieldset><legend>Profile picture</legend><p class="fieldset-hint">Choose the avatar for this child.</p><div id="avatar-options" class="avatar-grid"></div></fieldset>
+            <button id="wizard-add-profile-button" class="add-profile-button" type="button">+ Add a child</button>
+            <div class="profile-form-actions">
+              <button id="delete-profile-button" class="delete-profile-button" type="button">Delete profile</button>
+              <button class="profile-step-next" data-profile-next type="button">Next</button>
+            </div>
+          </section>
+          <section class="profile-step" data-profile-step="2">
+            <fieldset><legend>Genres to prioritize</legend><p class="fieldset-hint">We'll bring these closer to the top.</p><div id="genre-options" class="option-grid"></div></fieldset>
+            <div class="profile-step-actions"><button class="profile-step-back" data-profile-back type="button">Back</button><button class="profile-step-next" data-profile-next type="button">Next</button></div>
+          </section>
+          <section class="profile-step" data-profile-step="3">
+            <fieldset><legend>Content Sensitivities</legend><p class="fieldset-hint">What content would you prefer to avoid?</p><div id="avoid-options" class="avoid-theme-groups"></div></fieldset>
+            <div class="profile-step-actions"><button class="profile-step-back" data-profile-back type="button">Back</button><button class="profile-step-next" data-profile-next type="button">Next</button></div>
+          </section>
+          <section class="profile-step" data-profile-step="4">
+            <fieldset><legend>Learning and Development</legend><p class="fieldset-hint">Choose the skills and strengths you'd like to encourage.</p><div id="learning-options" class="option-grid"></div></fieldset>
+            <div class="profile-form-actions">
+              <button class="profile-step-back" data-profile-back type="button">Back</button>
+              <button id="clear-learning-button" class="clear-learning-button" type="button">Clear learned interests</button>
+              <button class="save-profile-button" type="submit">Save profile</button>
+            </div>
+          </section>
+        </form>
         <aside class="profile-list-panel" aria-label="Profiles">
           <div id="profile-list" class="profile-list"></div>
           <button id="add-profile-button" class="add-profile-button" type="button">+ Add a child</button>
         </aside>
-        <form id="profile-form" class="profile-form">
-          <div class="profile-basics">
-            <label>Parent account username<input id="parent-name" name="parent-name" maxlength="40" placeholder="e.g. Sam Taylor" readonly /></label>
-            <label>Child's name<input id="profile-name" name="name" maxlength="32" required placeholder="e.g. Alex" /></label>
-            <label>Age<input id="profile-age" name="age" type="number" min="2" max="18" required /></label>
-          </div>
-          <fieldset><legend>Profile picture</legend><p class="fieldset-hint">Choose the avatar for this child.</p><div id="avatar-options" class="avatar-grid"></div></fieldset>
-          <fieldset><legend>Genres to prioritize</legend><p class="fieldset-hint">We'll bring these closer to the top.</p><div id="genre-options" class="option-grid"></div></fieldset>
-          <fieldset><legend>Content Sensitivities</legend><p class="fieldset-hint">What content would you prefer to avoid?</p><div id="avoid-options" class="avoid-theme-groups"></div></fieldset>
-          <fieldset><legend>Learning and Development</legend><p class="fieldset-hint">Choose the skills and strengths you'd like to encourage.</p><div id="learning-options" class="option-grid"></div></fieldset>
-          <div class="profile-form-actions">
-            <button id="delete-profile-button" class="delete-profile-button" type="button">Delete profile</button>
-            <button id="clear-learning-button" class="clear-learning-button" type="button">Clear learned interests</button>
-            <button class="save-profile-button" type="submit">Save profile</button>
-          </div>
-        </form>
       </div>
     </dialog>
 

@@ -38,7 +38,7 @@ class AuthenticationApiTests(unittest.TestCase):
         self.environment.stop()
         self.temp_dir.cleanup()
 
-    def request(self, path, payload=None, method=None):
+    def request(self, path, payload=None, method=None, client=None):
         data = json.dumps(payload).encode() if payload is not None else None
         request = urllib.request.Request(
             self.base_url + path,
@@ -47,7 +47,7 @@ class AuthenticationApiTests(unittest.TestCase):
             headers={"Content-Type": "application/json"} if data is not None else {},
         )
         try:
-            response = self.client.open(request)
+            response = (client or self.client).open(request)
         except urllib.error.HTTPError as error:
             response = error
         return response.status, json.loads(response.read())
@@ -101,10 +101,17 @@ class AuthenticationApiTests(unittest.TestCase):
         })
         duplicate_status, _ = self.request("/api/signup", {
             "username": "parent.one",
-            "email": "other@example.com",
-            "password": "another-secure-passphrase",
+            "email": "parent@example.com",
+            "password": "a-secure-family-passphrase",
         })
         self.assertEqual(duplicate_status, 409)
+
+        duplicate_email_status, _ = self.request("/api/signup", {
+            "username": "Another.Parent",
+            "email": "PARENT@example.com",
+            "password": "another-secure-passphrase",
+        })
+        self.assertEqual(duplicate_email_status, 409)
 
         self.request("/api/logout", method="POST")
         login_status, user = self.request("/api/login", {
@@ -120,6 +127,92 @@ class AuthenticationApiTests(unittest.TestCase):
             "password": "not-the-right-password",
         })
         self.assertEqual(wrong_password_status, 401)
+
+    def test_reviews_are_shared_between_accounts_and_scoped_to_the_author(self):
+        self.request("/api/signup", {
+            "username": "Parent.One",
+            "email": "parent@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        review_payload = {
+            "titleKey": "movie:Finding Nemo",
+            "title": "Finding Nemo",
+            "score": 4,
+            "fit": "Good fit",
+            "comment": "We enjoyed watching this together.",
+        }
+        save_status, saved = self.request("/api/reviews", review_payload, method="POST")
+        self.assertEqual(save_status, 200)
+        self.assertEqual(saved["review"]["reviewerName"], "Parent.One")
+        self.assertTrue(saved["review"]["isOwn"])
+
+        other_client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        other_signup_status, _ = self.request("/api/signup", {
+            "username": "Parent.Two",
+            "email": "parent2@example.com",
+            "password": "another-secure-family-passphrase",
+        }, client=other_client)
+        self.assertEqual(other_signup_status, 201)
+        other_review_status, _ = self.request("/api/reviews", {
+            **review_payload,
+            "score": 3,
+            "fit": "Mixed fit",
+            "comment": "Some parts worked better than others.",
+        }, method="POST", client=other_client)
+        self.assertEqual(other_review_status, 200)
+
+        review_path = "/api/reviews?title_key=movie%3AFinding%20Nemo"
+        list_status, listed = self.request(review_path, client=other_client)
+        self.assertEqual(list_status, 200)
+        self.assertEqual(len(listed["reviews"]), 2)
+        reviews_by_author = {review["reviewerName"]: review for review in listed["reviews"]}
+        self.assertEqual(reviews_by_author["Parent.One"]["comment"], review_payload["comment"])
+        self.assertFalse(reviews_by_author["Parent.One"]["isOwn"])
+        self.assertTrue(reviews_by_author["Parent.Two"]["isOwn"])
+
+        update_status, _ = self.request("/api/reviews", {
+            **review_payload,
+            "score": 5,
+            "fit": "Great fit",
+            "comment": "Updated after a second watch.",
+        }, method="POST")
+        self.assertEqual(update_status, 200)
+        list_status, listed = self.request(review_path, client=other_client)
+        self.assertEqual(list_status, 200)
+        self.assertEqual(len(listed["reviews"]), 2)
+        reviews_by_author = {review["reviewerName"]: review for review in listed["reviews"]}
+        self.assertEqual(reviews_by_author["Parent.One"]["score"], 5)
+        self.assertEqual(reviews_by_author["Parent.Two"]["score"], 3)
+
+    def test_reviews_require_authentication_and_validate_input(self):
+        unauthenticated = urllib.request.build_opener()
+        status, _ = self.request(
+            "/api/reviews?title_key=movie%3AFinding%20Nemo",
+            client=unauthenticated,
+        )
+        self.assertEqual(status, 401)
+        status, _ = self.request("/api/reviews", {
+            "titleKey": "movie:Finding Nemo",
+            "title": "Finding Nemo",
+            "score": 6,
+            "fit": "Great fit",
+            "comment": "Invalid score.",
+        }, method="POST", client=unauthenticated)
+        self.assertEqual(status, 401)
+
+        self.request("/api/signup", {
+            "username": "Review.Parent",
+            "email": "review@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        status, _ = self.request("/api/reviews", {
+            "titleKey": "movie:Finding Nemo",
+            "title": "Finding Nemo",
+            "score": 6,
+            "fit": "Great fit",
+            "comment": "Invalid score.",
+        }, method="POST")
+        self.assertEqual(status, 400)
 
 
 if __name__ == "__main__":
