@@ -228,6 +228,26 @@ class AuthHandler(SimpleHTTPRequestHandler):
                 [("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400")],
             )
             return
+        if path == "/api/review-summaries":
+            user = self.client_session()
+            if not user:
+                self.send_json(401, {"error": "Please sign in to view review ratings."})
+                return
+            with database_connection() as connection:
+                rows = connection.execute(
+                    """SELECT title_key, AVG(score) AS average_score, COUNT(*) AS review_count
+                       FROM reviews
+                       GROUP BY title_key"""
+                ).fetchall()
+            summaries = {
+                row["title_key"]: {
+                    "average": float(row["average_score"]),
+                    "count": row["review_count"],
+                }
+                for row in rows
+            }
+            self.send_json(200, {"summaries": summaries})
+            return
         if path == "/api/reviews":
             user = self.client_session()
             if not user:

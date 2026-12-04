@@ -22,7 +22,6 @@ const curatedTitles = [
   { title: "Coraline", type: "book", maker: "Neil Gaiman · Fantasy", age: 11, rating: "Reading guide", tags: ["Creepy imagery", "Peril"], color: "#577d7a", mark: "C" },
   { title: "The Incredibles", type: "movie", maker: "Pixar · Animation", age: 8, rating: "MPA PG", tags: ["Action violence", "Peril"], color: "#c95848", mark: "i" },
   { title: "Animal Crossing: New Horizons", type: "game", maker: "Nintendo · Life sim", age: 3, rating: "ESRB E", tags: ["Online interactions", "Creativity"], color: "#83aa89", mark: "A" },
-  { title: "Harry Potter and the Sorcerer's Stone", type: "book", maker: "J. K. Rowling · Fantasy", age: 9, rating: "Reading guide", tags: ["Magic", "Fantasy peril"], color: "#887b59", mark: "H" },
   { title: "Wednesday", type: "series", maker: "Netflix · Mystery", age: 14, rating: "TV-14", tags: ["Horror imagery", "Violence"], color: "#67596c", mark: "W" },
   { title: "Fortnite", type: "game", maker: "Epic Games · Battle royale", age: 13, rating: "ESRB T", tags: ["Online chat", "Fantasy violence"], color: "#737c9b", mark: "F" },
   { title: "The Hunger Games", type: "book", maker: "Suzanne Collins · Dystopian", age: 13, rating: "Reading guide", tags: ["Violence", "Survival themes"], color: "#8b6754", mark: "H" },
@@ -494,7 +493,7 @@ const creatorArtworkPromise = fetch("creator-covers.json?v=20261102-local-photos
 const titleArtworkPromise = fetch("title-covers.json?v=20261103-new-photos")
   .then((response) => response.ok ? response.json() : {})
   .catch(() => ({}));
-const titleContentPromise = fetch("title-content.json?v=20261103-bilingual-content")
+const titleContentPromise = fetch("title-content.json?v=20261204-greek-guide-guidance")
   .then((response) => response.ok ? response.json() : {})
   .catch(() => ({}));
 const pageSize = 40;
@@ -570,6 +569,12 @@ Object.assign(interfaceMessages.en, {
   sampleParentName: "e.g. Sam Taylor",
   searchProfileNotice: "Search results include titles outside this profile's age guidance and content sensitivities; profile mismatches are flagged on each result.",
   searchNotFit: "Not a fit for {name}'s profile: {reasons}.",
+  loadingRatings: "Loading ratings…",
+  ratingLoadError: "Ratings couldn't be loaded.",
+  notRatedYet: "Not rated yet",
+  oneReview: "review",
+  multipleReviews: "reviews",
+  ratingSummaryLabel: "Average rating: {rating} out of 5 stars from {count} {unit}.",
   searchAgeMismatch: "age guidance is {age}+ (profile age {profileAge})",
   searchSensitivityMismatch: "it matches selected content sensitivities: {themes}",
   noResultsTitle: "Title not in our list yet",
@@ -616,6 +621,12 @@ Object.assign(interfaceMessages.el, {
   sampleParentName: "π.χ. Μαρία Παπαδοπούλου",
   searchProfileNotice: "Η αναζήτηση περιλαμβάνει τίτλους πέρα από τις ηλικιακές οδηγίες και τις ευαισθησίες αυτού του προφίλ· οι ασυμφωνίες επισημαίνονται σε κάθε αποτέλεσμα.",
   searchNotFit: "Δεν ταιριάζει στο προφίλ «{name}»: {reasons}.",
+  loadingRatings: "Φόρτωση αξιολογήσεων…",
+  ratingLoadError: "Δεν ήταν δυνατή η φόρτωση των αξιολογήσεων.",
+  notRatedYet: "Δεν έχει αξιολογηθεί ακόμη",
+  oneReview: "αξιολόγηση",
+  multipleReviews: "αξιολογήσεις",
+  ratingSummaryLabel: "Μέση αξιολόγηση: {rating} στα 5 αστέρια από {count} {unit}.",
   searchAgeMismatch: "η ηλικιακή οδηγία είναι {age}+ (ηλικία προφίλ {profileAge})",
   searchSensitivityMismatch: "περιλαμβάνει επιλεγμένες ευαισθησίες περιεχομένου: {themes}",
   noResultsTitle: "Ο τίτλος δεν υπάρχει ακόμη στη λίστα μας",
@@ -859,67 +870,6 @@ const themeNotes = {
   "Wildlife encounters": { concern: true, note: "Videos show real animals; close-up footage may be unsettling or unsafe to imitate." },
   "Violence": { concern: true, note: "Violence is a notable part of the story; its intensity can vary across episodes or scenes." },
 };
-const previewPositiveSignals = [
-  ["Friendship", /friendship|friends|friendships/i],
-  ["Creativity", /creativ|imagin|invent|invention/i],
-  ["Kindness", /kindness|empathy|compassion|caring/i],
-  ["Family themes", /family relationship|family bond|family themes|parents and children/i],
-  ["Co-op play", /work together|teamwork|cooperat/i],
-  ["Gentle learning", /learning|educational|introduces children|helps children learn/i],
-  ["Growing up", /growing up|grow as|coming of age|maturing/i],
-  ["Science and engineering", /science|experiments|engineering|technology/i],
-  ["Belonging", /belonging|sense of belonging|acceptance/i],
-  ["Gentle humor", /humou?r|comedy|funny|playful/i],
-  ["Life themes", /life lessons|responsibility|everyday childhood/i],
-];
-const previewConcernSignals = [
-  ["Horror", /horror|scary|frightening|frighten|creepy/i],
-  ["Violence", /violence|violent|combat|fighting|battles?/i],
-  ["Peril", /peril|danger|threat|chase|captured|trapped/i],
-  ["Loss", /loss|grief|death|died|dying/i],
-  ["Anxiety", /anxiety|anxious/i],
-  ["Online play", /online play|online features|online interactions|online chat|multiplayer/i],
-  ["Competition", /competition|competitive|contest/i],
-  ["Bullying", /bullying|bullies|bullied/i],
-  ["Family separation", /family separation|separated from (?:a|his|her|their) family/i],
-  ["Mild language", /mild language|profanity|swearing/i],
-  ["Physical stunts", /physical stunts|stunts should not be copied/i],
-  ["Difficult themes", /difficult themes|emotionally complex|emotional distress/i],
-  ["Sponsored segments", /sponsored segments|brand partnerships?|product promotion/i],
-  ["Wildlife encounters", /wildlife encounters|wildlife footage|real animals/i],
-  ["Sacrifice", /sacrifice|sacrifices/i],
-  ["Ocean peril", /ocean dangers?|sea creatures|dangerous ocean/i],
-  ["Animal peril", /animal peril|predators?|animals face danger/i],
-  ["Creepy imagery", /creepy imagery|uncanny images/i],
-];
-const previewFitReasons = {
-  "Belonging": ["Supports belonging", "Ενισχύει το ανήκειν"],
-  "Cartoon action": ["Playful action", "Παιχνιδιάρικη δράση"],
-  "Co-op play": ["Builds teamwork", "Ενθαρρύνει συνεργασία"],
-  "Creativity": ["Sparks creativity", "Κεντρίζει τη δημιουργικότητα"],
-  "Family": ["Family bonds", "Οικογενειακοί δεσμοί"],
-  "Family life": ["Familiar family life", "Οικεία οικογενειακή ζωή"],
-  "Family themes": ["Family relationships", "Οικογενειακές σχέσεις"],
-  "Friendly competition": ["Playful competition", "Παιχνιδιάρικος ανταγωνισμός"],
-  "Friendship": ["Supportive friendship", "Υποστηρικτική φιλία"],
-  "Gentle humor": ["Gentle humor", "Ήπιο χιούμορ"],
-  "Gentle learning": ["Early learning", "Πρώιμη μάθηση"],
-  "Growing up": ["Growing up", "Ενηλικίωση"],
-  "Kindness": ["Empathy and kindness", "Ενσυναίσθηση και καλοσύνη"],
-  "Life themes": ["Everyday life skills", "Δεξιότητες καθημερινής ζωής"],
-  "Magic": ["Sparks imagination", "Κεντρίζει τη φαντασία"],
-  "Science and engineering": ["Science curiosity", "Επιστημονική περιέργεια"],
-  "Science topics": ["Accessible science", "Προσιτή επιστήμη"],
-};
-const genreFitReasons = [
-  [/family|friendship|relationship|social/i, ["Builds connection", "Χτίζει δεσμούς"]],
-  [/science|nature|education|learning/i, ["Sparks curiosity", "Κεντρίζει περιέργεια"]],
-  [/puzzle|strategy|mystery/i, ["Builds problem-solving", "Εξασκεί τη σκέψη"]],
-  [/adventure|exploration|racing|sport|action/i, ["Active skill-building", "Καλλιεργεί δεξιότητες"]],
-  [/fantasy|animation|fiction|book|story/i, ["Imaginative storytelling", "Αφήγηση με φαντασία"]],
-  [/comedy|humor|music/i, ["Humor and creativity", "Χιούμορ και δημιουργικότητα"]],
-  [/art|creative|building|simulation|sandbox|game/i, ["Creative experimentation", "Δημιουργικός πειραματισμός"]],
-];
 const avoidThemeGroups = {
   "Violence & Combat": ["Action violence", "Cartoon combat", "Fantasy combat", "Fantasy action", "Fantasy battles", "Fantasy violence", "Mythical violence", "Violence"],
   "Fear, Horror & Peril": ["Creepy imagery", "Horror", "Horror imagery", "Scary scenes", "Peril", "Intense peril", "Mild peril", "Fantasy peril", "Animal peril", "Ocean peril", "Wildlife encounters", "Survival themes"],
@@ -1076,10 +1026,14 @@ let activeProfileId = readStoredJson("little-lens-active-profile", profiles[0].i
 if (!profiles.some((profile) => profile.id === activeProfileId)) activeProfileId = profiles[0].id;
 const state = { query: "", type: "all", view: "discover", page: 1 };
 const titleReviews = {};
+let titleReviewSummaries = Object.create(null);
+const titleReviewSummaryOverrides = Object.create(null);
 const loadedTitleReviewKeys = new Set();
 const loadingTitleReviewKeys = new Set();
 const titleReviewErrors = new Map();
 let titleReviewCacheGeneration = 0;
+let titleReviewSummaryState = "idle";
+let titleReviewSummaryError = "";
 
 function getParentName() {
   return authenticatedUser?.username || String(parentAccount?.name || "").trim() || defaultParentAccount.name;
@@ -1158,6 +1112,7 @@ function enterAuthenticatedApp(user) {
   document.querySelector("#parent-name").value = user.username;
   appShell.hidden = false;
   authGate.hidden = true;
+  void loadTitleReviewSummaries();
   render();
   if (!readAccountData("profileSetupComplete", false) && !welcomeDialog.open) welcomeDialog.showModal();
 }
@@ -1284,7 +1239,47 @@ function itemSearchText(item) {
 }
 
 function normalizeSearchTokens(value) {
-  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+}
+
+function normalizeSearchText(value) {
+  return normalizeSearchTokens(value).join(" ");
+}
+
+function compactSearchText(value) {
+  return normalizeSearchTokens(value).join("");
+}
+
+function getSearchTypoLimit(value) {
+  if (value.length < 4) return 0;
+  return value.length < 8 ? 1 : 2;
+}
+
+function matchesFuzzySearch(queryTokens, searchableTokens) {
+  const unmatchedTokens = [...searchableTokens];
+  return queryTokens.every((queryToken) => {
+    const exactIndex = unmatchedTokens.findIndex((token) => token === queryToken || token.startsWith(queryToken));
+    if (exactIndex !== -1) {
+      unmatchedTokens.splice(exactIndex, 1);
+      return true;
+    }
+
+    const maxDistance = getSearchTypoLimit(queryToken);
+    if (!maxDistance) return false;
+    let bestIndex = -1;
+    let bestDistance = maxDistance + 1;
+    unmatchedTokens.forEach((token, index) => {
+      if (token.length < 4 || Math.abs(queryToken.length - token.length) > maxDistance) return;
+      const distance = getEditDistance(queryToken, token);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = index;
+      }
+    });
+    if (bestIndex === -1) return false;
+    unmatchedTokens.splice(bestIndex, 1);
+    return true;
+  });
 }
 
 function getEditDistance(first, second) {
@@ -1518,12 +1513,107 @@ function getReviews(item) {
   return Array.isArray(reviews) ? reviews : [];
 }
 
+function renderCardReviewRating(item) {
+  const key = titleKey(item);
+  if (Object.hasOwn(titleReviewSummaries, key)) {
+    const { average, count } = titleReviewSummaries[key];
+    if (!count) return `<span class="card-review-status">${t("notRatedYet")}</span>`;
+    const rating = average.toFixed(1);
+    const stars = Math.round(average);
+    const unit = count === 1 ? t("oneReview") : t("multipleReviews");
+    const label = t("ratingSummaryLabel", { rating, count, unit });
+    return `<span class="review-stars" role="img" aria-label="${escapeHtml(label)}">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span><strong>${rating}</strong><small>${count} ${unit}</small>`;
+  }
+  if (titleReviewSummaryState === "loaded") {
+    return `<span class="card-review-status">${t("notRatedYet")}</span>`;
+  }
+  if (titleReviewSummaryState === "error") {
+    return `<span class="card-review-status">${escapeHtml(titleReviewSummaryError || t("ratingLoadError"))}</span>`;
+  }
+  return `<span class="card-review-status">${t("loadingRatings")}</span>`;
+}
+
+function refreshCardReviewRating(item) {
+  const key = titleKey(item);
+  document.querySelectorAll(".title-card").forEach((card) => {
+    if (card.querySelector(".card-open")?.dataset.details !== key) return;
+    const rating = card.querySelector(".card-review-rating");
+    if (rating) rating.innerHTML = renderCardReviewRating(item);
+  });
+}
+
+function cacheTitleReviewSummary(item, reviews) {
+  const scores = reviews.map((review) => Number(review.score));
+  if (scores.some((score) => !Number.isInteger(score) || score < 1 || score > 5)) {
+    throw new Error(t("reviewLoadError"));
+  }
+  const summary = {
+    average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0,
+    count: scores.length,
+  };
+  const key = titleKey(item);
+  titleReviewSummaryOverrides[key] = summary;
+  titleReviewSummaries[key] = summary;
+  refreshCardReviewRating(item);
+}
+
+async function loadTitleReviewSummaries() {
+  if (titleReviewSummaryState !== "idle") return;
+  const generation = titleReviewCacheGeneration;
+  titleReviewSummaryState = "loading";
+  try {
+    const response = await fetch("/api/review-summaries", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(t("ratingLoadError"));
+    }
+    if (generation !== titleReviewCacheGeneration) return;
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(t("ratingLoadError"));
+    if (!response.ok) throw new Error(data.error || t("ratingLoadError"));
+    if (!data.summaries || typeof data.summaries !== "object" || Array.isArray(data.summaries)) {
+      throw new Error(t("ratingLoadError"));
+    }
+    const summaries = Object.create(null);
+    Object.entries(data.summaries).forEach(([key, summary]) => {
+      const separator = key.indexOf(":");
+      const type = key.slice(0, separator);
+      const title = key.slice(separator + 1);
+      if (separator < 1 || !typeNames[type] || !title || title.length > 250
+        || !summary || typeof summary !== "object" || Array.isArray(summary)
+        || !Number.isFinite(summary.average) || summary.average < 1 || summary.average > 5
+        || !Number.isInteger(summary.count) || summary.count < 1) {
+        throw new Error(t("ratingLoadError"));
+      }
+      summaries[key] = { average: summary.average, count: summary.count };
+    });
+    titleReviewSummaries = Object.assign(Object.create(null), summaries, titleReviewSummaryOverrides);
+    titleReviewSummaryState = "loaded";
+    titleReviewSummaryError = "";
+  } catch (error) {
+    if (generation === titleReviewCacheGeneration) {
+      titleReviewSummaryState = "error";
+      titleReviewSummaryError = error.message || t("ratingLoadError");
+    }
+  } finally {
+    if (generation === titleReviewCacheGeneration && authenticatedUser) render();
+  }
+}
+
 function clearTitleReviewCache() {
   titleReviewCacheGeneration += 1;
   Object.keys(titleReviews).forEach((key) => delete titleReviews[key]);
+  titleReviewSummaries = Object.create(null);
+  Object.keys(titleReviewSummaryOverrides).forEach((key) => delete titleReviewSummaryOverrides[key]);
   loadedTitleReviewKeys.clear();
   loadingTitleReviewKeys.clear();
   titleReviewErrors.clear();
+  titleReviewSummaryState = "idle";
+  titleReviewSummaryError = "";
 }
 
 async function loadTitleReviews(item) {
@@ -1546,6 +1636,7 @@ async function loadTitleReviews(item) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(t("reviewLoadError"));
     if (!response.ok) throw new Error(data.error || t("reviewLoadError"));
     if (!Array.isArray(data.reviews)) throw new Error(t("reviewLoadError"));
+    cacheTitleReviewSummary(item, data.reviews);
     titleReviews[key] = data.reviews;
     loadedTitleReviewKeys.add(key);
     titleReviewErrors.delete(key);
@@ -1641,6 +1732,7 @@ async function submitReview(item, form) {
     if (!data.review || typeof data.review !== "object") throw new Error(t("reviewSaveError"));
     titleReviews[key] = [...getReviews(item).filter((review) => !review.isOwn), data.review]
       .sort((first, second) => second.createdAt - first.createdAt);
+    cacheTitleReviewSummary(item, titleReviews[key]);
     loadedTitleReviewKeys.add(key);
     titleReviewErrors.delete(key);
     showTitleDetails(item);
@@ -1653,20 +1745,35 @@ async function submitReview(item, form) {
 }
 
 function getVisibleTitles(correctedTitles = []) {
-  const query = state.query.trim().toLowerCase();
+  const query = state.query.trim();
   const queryTokens = normalizeSearchTokens(query);
   const normalizedQuery = queryTokens.join(" ");
+  const compactQuery = queryTokens.join("");
+  const typoLimit = getSearchTypoLimit(compactQuery);
   const searchIgnoresProfileFilters = state.view === "discover" && Boolean(query);
   const profile = getActiveProfile();
   const savedTitleKeys = getSavedTitles(profile);
   const correctedTitleSet = new Set(correctedTitles);
+  const exactMatches = new Set();
+  if (queryTokens.length) {
+    titles.forEach((item) => {
+      const searchableText = itemSearchText(item);
+      if (normalizeSearchText(searchableText).includes(normalizedQuery)
+        || compactSearchText(searchableText).includes(compactQuery)) {
+        exactMatches.add(item);
+      }
+    });
+  }
+  const hasExactMatches = exactMatches.size > 0;
   const titleMatchRank = (item) => {
     if (!normalizedQuery) return 0;
     const titleTokens = normalizeSearchTokens(item.title);
     const normalizedTitle = titleTokens.join(" ");
+    const compactTitle = titleTokens.join("");
     if (normalizedTitle === normalizedQuery) return 4;
     if (normalizedTitle.startsWith(normalizedQuery)) return 3;
     if (normalizedTitle.includes(normalizedQuery)) return 2;
+    if (compactTitle.includes(compactQuery)) return 2;
     if (correctedTitleSet.has(item.title) || queryTokens.every((token) => titleTokens.some((titleToken) => titleToken.startsWith(token)))) return 1;
     return 0;
   };
@@ -1676,28 +1783,15 @@ function getVisibleTitles(correctedTitles = []) {
     const matchesAge = searchIgnoresProfileFilters || age === null || age <= getAgeLimit();
     const matchesAvoid = searchIgnoresProfileFilters || !(item.tags || []).some((tag) => profile.avoid.includes(tag));
     const matchesSaved = state.view !== "saved" || savedTitleKeys.has(titleKey(item));
-    const matchesQuery = !query || itemSearchText(item).includes(query) || correctedTitleSet.has(item.title);
+    const compactTitle = typoLimit ? compactSearchText(item.title) : "";
+    const matchesQuery = !query || correctedTitleSet.has(item.title) || (queryTokens.length > 0 && (hasExactMatches
+      ? exactMatches.has(item)
+      : matchesFuzzySearch(queryTokens, normalizeSearchTokens(itemSearchText(item)))
+        || (typoLimit > 0
+          && Math.abs(compactQuery.length - compactTitle.length) <= typoLimit
+          && getEditDistance(compactQuery, compactTitle) <= typoLimit)));
     return matchesType && matchesAge && matchesAvoid && matchesSaved && matchesQuery;
   }).sort((first, second) => titleMatchRank(second) - titleMatchRank(first) || recommendationScore(second) - recommendationScore(first));
-}
-
-function getCardPreviewCues(item) {
-  const text = `${item.description || ""} ${item.descriptionEl || ""}`;
-  const itemTags = Array.isArray(item.tags) ? item.tags : [];
-  const fitTag = itemTags.find((tag) => !themeNotes[tag]?.concern && previewFitReasons[tag])
-    || previewPositiveSignals.find(([tag, pattern]) => previewFitReasons[tag] && pattern.test(text))?.[0];
-  const considerFromTags = itemTags.find((tag) => themeNotes[tag]?.concern);
-  const considerFromDescription = previewConcernSignals.find(([, pattern]) => pattern.test(text))?.[0];
-  const languageIndex = currentLanguage === "el" ? 1 : 0;
-  const genreText = `${item.genres || ""} ${item.type || ""}`;
-  const genreFitReason = genreFitReasons.find(([pattern]) => pattern.test(genreText))?.[1][languageIndex]
-    || (currentLanguage === "el" ? "Κεντρίζει την ανακάλυψη" : "Sparks discovery");
-  return {
-    fit: fitTag ? previewFitReasons[fitTag][languageIndex] : genreFitReason,
-    consider: considerFromTags || considerFromDescription
-      ? localizeTerm(considerFromTags || considerFromDescription)
-      : null,
-  };
 }
 
 function getSearchFitWarning(item) {
@@ -1720,11 +1814,7 @@ function cardTemplate(item, index) {
   const isSaved = getSavedTitles().has(key);
   const searchFitWarning = getSearchFitWarning(item);
   const ageInfo = getAgeInfo(item);
-  const previewCues = getCardPreviewCues(item);
-  const tags = [
-    `<span class="tag">${escapeHtml(previewCues.fit)}</span>`,
-    ...(previewCues.consider ? [`<span class="tag concern">${escapeHtml(previewCues.consider)}</span>`] : []),
-  ].join("");
+  const reviewRating = renderCardReviewRating(item);
   const ageText = ageInfo.age === null ? "—" : ageInfo.age === 0 ? t("allAges") : `${ageInfo.age}+`;
   const ageBadgeLabel = ageInfo.age === null ? t("ageNeedsResearch") : ageInfo.isEstimated ? t("estimatedAge", { age: ageInfo.age }) : t("officialAge", { rating: ageInfo.officialRating.label, age: ageInfo.age });
   const ageBadge = `<span class="age-badge${ageInfo.isEstimated ? " age-provisional" : ""}" aria-label="${ageBadgeLabel} ${escapeHtml(item.title)}"><strong>${ageText}</strong><small>${ageInfo.age === null ? t("researchLabel") : ageInfo.isEstimated ? t("estimatedAgeLabel") : escapeHtml(ageInfo.officialRating.label)}</small></span>`;
@@ -1732,7 +1822,7 @@ function cardTemplate(item, index) {
     <button class="card-open" type="button" data-details="${escapeHtml(key)}" aria-label="${t("showRatingReasons", { title: escapeHtml(item.title) })}"></button>
     ${searchFitWarning ? `<div class="search-fit-warning" role="note">${escapeHtml(searchFitWarning)}</div>` : ""}
     <div class="cover${item.type === "creator" ? " creator-avatar" : ""}" data-artwork="${escapeHtml(key)}" aria-hidden="true"><img class="cover-image" alt="" loading="lazy" decoding="async"><span class="cover-symbol">${typeIcons[item.type]}</span><span class="cover-mark">${escapeHtml(item.mark || item.title.slice(0, 1))}</span><span class="cover-title">${escapeHtml(item.title)}</span></div>
-    <div class="title-copy"><p class="type-label">${typeIcons[item.type]} &nbsp;${typeNames[item.type]}</p><h3>${escapeHtml(item.title)}</h3><p class="publisher">${escapeHtml(item.maker)}</p><div class="tags">${tags}</div></div>
+    <div class="title-copy"><p class="type-label">${typeIcons[item.type]} &nbsp;${typeNames[item.type]}</p><h3>${escapeHtml(item.title)}</h3><p class="publisher">${escapeHtml(item.maker)}</p><div class="card-review-rating">${reviewRating}</div></div>
     <div class="card-side">${ageBadge}<button class="save-button${isSaved ? " saved" : ""}" type="button" data-save="${escapeHtml(key)}" aria-label="${isSaved ? t("remove") : t("save")} ${escapeHtml(item.title)}" aria-pressed="${isSaved}">${isSaved ? "♥" : "♡"}</button></div>
     <div class="rating-line"><span>${escapeHtml(ageInfo.officialRating?.label || getGreekRatingStatus(item))}</span><span>·</span><span>${ageInfo.isEstimated ? t("estimateSource") : ageInfo.age === null ? t("titleSpecificPending") : t("officialGreecePegi")}</span></div>
   </article>`;
@@ -2329,7 +2419,7 @@ let startProfileSetup = false;
 welcomeDialog.addEventListener("close", () => {
   if (!startProfileSetup) return;
   startProfileSetup = false;
-  openProfileDialog();
+  openProfileDialog(getActiveProfile(), true);
 });
 document.querySelector("#welcome-start-button").addEventListener("click", () => {
   startProfileSetup = true;
@@ -2653,7 +2743,11 @@ function showTitleDetails(item) {
     return `<li><strong>${escapeHtml(localizeTerm(tag))}</strong><span>${escapeHtml(note)}</span></li>`;
   }).join("");
   const fitReasonList = fitReasons.length ? `<ul>${fitReasons.map((reason) => `<li><span>${escapeHtml(reason)}</span></li>`).join("")}</ul>` : "";
-  const goodFitBlock = `${positives.length ? `<ul>${themeList(positives)}</ul>` : ""}${fitReasonList}${positives.length || fitReasonList ? "" : `<p class="detail-empty">${getFallbackPositiveContent(item, titleDescription)}</p>`}`;
+  const localizedFitReason = currentLanguage === "el" && typeof item.fitReasonEl === "string" ? item.fitReasonEl.trim() : "";
+  const suppliedFitReason = localizedFitReason || (typeof item.fitReason === "string" ? item.fitReason.trim() : "");
+  const goodFitBlock = suppliedFitReason
+    ? `<ul><li><span>${escapeHtml(suppliedFitReason)}</span></li></ul>`
+    : `${positives.length ? `<ul>${themeList(positives)}</ul>` : ""}${fitReasonList}${positives.length || fitReasonList ? "" : `<p class="detail-empty">${getFallbackPositiveContent(item, titleDescription)}</p>`}`;
   const parentCheckCopy = currentLanguage === "el"
     ? "Ελέγξτε την τοπική ηλικιακή αξιολόγηση και δείτε το περιεχόμενο, λαμβάνοντας υπόψη την ηλικία και τις ευαισθησίες του παιδιού σας."
     : "Check the local age rating and preview the content, considering your child's age and sensitivities.";
@@ -2673,13 +2767,23 @@ function showTitleDetails(item) {
   const sourceLink = item.considerationRatings && item.considerationSource
     ? `<p class="detail-empty">${currentLanguage === "el" ? "Πηγή:" : "Source:"} <a href="${escapeHtml(item.considerationSource)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.considerationSourceName || "Content guidance")}</a></p>`
     : "";
-  const considerationItems = `${concerns.length ? themeList(concerns) : ""}${sourceConcernItems}${parentConsiderations.map((consideration) => `<li><span>${escapeHtml(consideration)}</span></li>`).join("")}`;
+  const considerationsSource = currentLanguage === "el" && Array.isArray(item.thingsToConsiderEl)
+    ? item.thingsToConsiderEl
+    : item.thingsToConsider;
+  const suppliedConsiderations = Array.isArray(considerationsSource)
+    ? considerationsSource
+      .filter((consideration) => typeof consideration === "string" && consideration.trim())
+      .map((consideration) => `<li><span>${escapeHtml(consideration.trim())}</span></li>`)
+    : [];
+  const considerationItems = suppliedConsiderations.length
+    ? suppliedConsiderations.join("")
+    : `${concerns.length ? themeList(concerns) : ""}${sourceConcernItems}${parentConsiderations.map((consideration) => `<li><span>${escapeHtml(consideration)}</span></li>`).join("")}`;
   const hasSourceContentRatings = item.considerationRatings && item.considerationSource;
   const noSourceConcernsCopy = currentLanguage === "el"
     ? `${escapeHtml(item.considerationSourceName ? `Η ${item.considerationSourceName}` : "Η πηγή")} δεν εμφανίζει μη μηδενικές αξιολογήσεις στις κατηγορίες περιεχομένου που εξετάζει.`
     : `${escapeHtml(item.considerationSourceName || "The source")} reports no nonzero ratings in its tracked content categories.`;
   const considerationsBlock = considerationItems
-    ? `<ul>${considerationItems}</ul>${sourceLink}<p class="detail-empty">${parentCheckCopy}</p>`
+    ? `<ul>${considerationItems}</ul>${suppliedConsiderations.length ? "" : sourceLink}<p class="detail-empty">${parentCheckCopy}</p>`
     : hasSourceContentRatings
       ? `<p class="detail-empty">${noSourceConcernsCopy}</p>${sourceLink}<p class="detail-empty">${parentCheckCopy}</p>`
       : `<p class="detail-empty">${escapeHtml(fallbackConsideration)}</p><p class="detail-empty">${parentCheckCopy}</p>`;

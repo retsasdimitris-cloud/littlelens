@@ -185,6 +185,10 @@ class AuthenticationApiTests(unittest.TestCase):
         self.assertFalse(reviews_by_author["Parent.One"]["isOwn"])
         self.assertTrue(reviews_by_author["Parent.Two"]["isOwn"])
 
+        summary_status, summary = self.request("/api/review-summaries", client=other_client)
+        self.assertEqual(summary_status, 200)
+        self.assertEqual(summary["summaries"]["movie:Finding Nemo"], {"average": 3.5, "count": 2})
+
         update_status, _ = self.request("/api/reviews", {
             **review_payload,
             "score": 5,
@@ -198,6 +202,9 @@ class AuthenticationApiTests(unittest.TestCase):
         reviews_by_author = {review["reviewerName"]: review for review in listed["reviews"]}
         self.assertEqual(reviews_by_author["Parent.One"]["score"], 5)
         self.assertEqual(reviews_by_author["Parent.Two"]["score"], 3)
+        summary_status, summary = self.request("/api/review-summaries", client=other_client)
+        self.assertEqual(summary_status, 200)
+        self.assertEqual(summary["summaries"]["movie:Finding Nemo"], {"average": 4.0, "count": 2})
 
     def test_reviews_require_authentication_and_validate_input(self):
         unauthenticated = urllib.request.build_opener()
@@ -205,6 +212,8 @@ class AuthenticationApiTests(unittest.TestCase):
             "/api/reviews?title_key=movie%3AFinding%20Nemo",
             client=unauthenticated,
         )
+        self.assertEqual(status, 401)
+        status, _ = self.request("/api/review-summaries", client=unauthenticated)
         self.assertEqual(status, 401)
         status, _ = self.request("/api/reviews", {
             "titleKey": "movie:Finding Nemo",

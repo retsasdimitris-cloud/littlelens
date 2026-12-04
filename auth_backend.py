@@ -225,6 +225,28 @@ def get_reviews(handler):
     respond(200, {"reviews": reviews})
 
 
+def get_review_summaries(handler):
+    user = client_session(handler)
+    if not user:
+        respond(401, {"error": "Please sign in to view review ratings."})
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """SELECT title_key, AVG(score) AS average_score, COUNT(*) AS review_count
+                   FROM reviews
+                   GROUP BY title_key"""
+            )
+            rows = cursor.fetchall()
+    summaries = {
+        row["title_key"]: {
+            "average": float(row["average_score"]),
+            "count": row["review_count"],
+        }
+        for row in rows
+    }
+    respond(200, {"summaries": summaries})
+
+
 def logout(handler):
     cookie = http.cookies.SimpleCookie()
     try:
@@ -339,13 +361,17 @@ def save_review(handler):
 def dispatch(handler, route, method):
     if method == "POST" and route not in {"login", "signup", "logout", "reviews"}:
         respond(404, {"error": "Not found."})
-    if method == "GET" and route not in {"session", "reviews"}:
+    if method == "GET" and route not in {"session", "reviews", "review-summaries"}:
         respond(404, {"error": "Not found."})
     if method == "POST" and not request_is_same_origin(handler):
         respond(403, {"error": "Request origin was rejected."})
     ensure_schema()
     if method == "GET":
-        (get_session if route == "session" else get_reviews)(handler)
+        {
+            "session": get_session,
+            "reviews": get_reviews,
+            "review-summaries": get_review_summaries,
+        }[route](handler)
     elif route == "logout":
         logout(handler)
     elif route == "signup":
