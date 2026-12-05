@@ -73,6 +73,44 @@ class AuthenticationApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertFalse(self.request("/api/session")[1]["authenticated"])
 
+    def test_profile_data_persists_across_login_and_is_scoped_to_account(self):
+        self.request("/api/signup", {
+            "username": "Profile.Parent",
+            "email": "profile@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        profile = {
+            "parentAccount": {"name": "Profile.Parent", "avatar": "🦉"},
+            "profiles": [{
+                "id": "child-1",
+                "name": "Alex",
+                "age": 10,
+                "avatar": "🐻",
+                "genres": ["Science"],
+                "avoid": [],
+                "learning": ["Science & discovery"],
+                "likes": ["movie:Finding Nemo"],
+                "searches": ["ocean"],
+            }],
+            "activeProfile": "child-1",
+            "profileSetupComplete": True,
+        }
+        save_status, save_response = self.request("/api/profile", profile, method="PUT")
+        self.assertEqual(save_status, 200)
+        self.assertEqual(save_response, {"saved": True})
+
+        self.request("/api/logout", method="POST")
+        other_client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        login_status, _ = self.request("/api/login", {
+            "username": "PROFILE.PARENT",
+            "password": "a-secure-family-passphrase",
+        }, client=other_client)
+        self.assertEqual(login_status, 200)
+        self.assertEqual(self.request("/api/profile", client=other_client), (200, {"profile": profile}))
+
+        unauthenticated = urllib.request.build_opener()
+        self.assertEqual(self.request("/api/profile", client=unauthenticated)[0], 401)
+
     def test_auth_screen_is_first_and_database_path_is_not_public(self):
         response = self.client.open(self.base_url + "/")
         page = response.read().decode("utf-8")

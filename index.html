@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261204-review-card-ratings" />
-    <script src="app.js?v=20261204-greek-guide-guidance" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261205-account-profile-sync" />
+    <script src="app.js?v=20261205-account-profile-sync" defer></script>
   </head>
   <body>
     <main id="auth-loading" class="auth-loading" aria-label="Checking your sign-in">
@@ -37,7 +37,7 @@
           <button type="button" class="auth-mode-button" data-auth-mode="signup" aria-pressed="false" data-i18n="authSignupTab">Sign up</button>
         </div>
         <form id="login-form" class="auth-form">
-          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required maxlength="32" /></label>
+          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="32" /></label>
           <label for="login-password"><span data-i18n="authPassword">Password</span></label>
           <div class="password-field">
             <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="256" />
@@ -46,8 +46,8 @@
           <button class="auth-submit" type="submit" data-i18n="authLoginSubmit">Log in</button>
         </form>
         <form id="signup-form" class="auth-form" hidden>
-          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" required minlength="3" maxlength="32" /></label>
-          <label><span data-i18n="authEmail">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+          <label><span data-i18n="authUsername">Username</span><input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="32" /></label>
+          <label><span data-i18n="authEmail">Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="254" /></label>
           <label for="signup-password"><span data-i18n="authPassword">Password</span></label>
           <div class="password-field">
             <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" />
@@ -61,6 +61,10 @@
       </section>
     </main>
     <div class="app-shell" hidden>
+      <div id="account-sync-status" class="account-sync-status" role="status" aria-live="polite" hidden>
+        <span id="account-sync-message"></span>
+        <button id="account-sync-retry" type="button" hidden>Retry</button>
+      </div>
       <aside class="sidebar" aria-label="Main navigation">
         <a class="brand" href="#home" aria-label="Little Lens home">
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 9.5 16 5l12 4.5v13L16 27 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="m16 10.8 1.6 3.7 3.6 1.5-3.6 1.5-1.6 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="currentColor"/></svg></span>

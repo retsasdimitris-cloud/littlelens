@@ -35,7 +35,7 @@ class VercelApiTests(unittest.TestCase):
             thread.join(timeout=2)
 
     def test_api_modules_export_vercel_handler_classes(self):
-        for route in ("session", "signup", "login", "logout", "reviews", "review-summaries", "availability"):
+        for route in ("session", "signup", "login", "logout", "profile", "reviews", "review-summaries", "availability"):
             with self.subTest(route=route):
                 module = importlib.import_module(f"api.{route}")
                 self.assertTrue(issubclass(module.handler, BaseHTTPRequestHandler))
@@ -49,6 +49,77 @@ class VercelApiTests(unittest.TestCase):
         self.assertEqual(headers["Cache-Control"], "no-store")
         ensure_schema.assert_called_once()
         client_session.assert_called_once()
+
+    @patch("auth_backend.client_session", return_value={"id": 7, "username": "Profile.Parent"})
+    @patch("auth_backend.ensure_schema")
+    @patch("auth_backend.connect_database")
+    def test_profile_route_returns_persisted_account_data(self, connect_database, ensure_schema, client_session):
+        connection = MagicMock()
+        cursor = MagicMock()
+        connect_database.return_value.__enter__.return_value = connection
+        connection.cursor.return_value.__enter__.return_value = cursor
+        profile = {
+            "parentAccount": {"name": "Profile.Parent", "avatar": "🦉"},
+            "profiles": [{"id": "child-1", "name": "Alex"}],
+            "activeProfile": "child-1",
+            "profileSetupComplete": True,
+        }
+        cursor.fetchone.return_value = {"data": profile}
+
+        status, payload, _ = self.request("profile", "/api/profile")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"profile": profile})
+        ensure_schema.assert_called_once()
+        client_session.assert_called_once()
+        cursor.execute.assert_called_once_with(
+            "SELECT data FROM user_profiles WHERE user_id = %s",
+            (7,),
+        )
+
+    @patch("auth_backend.client_session", return_value={"id": 7, "username": "Profile.Parent"})
+    @patch("auth_backend.ensure_schema")
+    @patch("auth_backend.connect_database")
+    def test_profile_route_saves_valid_account_data(self, connect_database, ensure_schema, client_session):
+        connection = MagicMock()
+        cursor = MagicMock()
+        connect_database.return_value.__enter__.return_value = connection
+        connection.cursor.return_value.__enter__.return_value = cursor
+        profile = {
+            "parentAccount": {"name": "Profile.Parent", "avatar": "🦉"},
+            "profiles": [{"id": "child-1", "name": "Alex"}],
+            "activeProfile": "child-1",
+            "profileSetupComplete": True,
+        }
+
+        status, payload, _ = self.request(
+            "profile",
+            "/api/profile",
+            method="PUT",
+            headers={"Content-Type": "application/json"},
+            body=json.dumps(profile).encode(),
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"saved": True})
+        ensure_schema.assert_called_once()
+        client_session.assert_called_once()
+        self.assertIn("INSERT INTO user_profiles", cursor.execute.call_args.args[0])
+
+    @patch("auth_backend.client_session", return_value={"id": 7, "username": "Profile.Parent"})
+    @patch("auth_backend.ensure_schema")
+    @patch("auth_backend.connect_database", side_effect=RuntimeError("database unavailable"))
+    def test_profile_route_returns_json_when_database_is_unavailable(self, connect_database, ensure_schema, client_session):
+        status, payload, headers = self.request("profile", "/api/profile")
+        self.assertEqual(status, 500)
+        self.assertEqual(payload, {"error": "The account service is temporarily unavailable."})
+        self.assertEqual(headers["Content-Type"], "application/json; charset=utf-8")
+        ensure_schema.assert_called_once()
+        client_session.assert_called_once()
+
+    def test_unsupported_api_methods_return_json(self):
+        status, payload, headers = self.request("profile", "/api/profile", method="DELETE")
+        self.assertEqual(status, 501)
+        self.assertEqual(payload, {"error": "Method not allowed."})
+        self.assertEqual(headers["Content-Type"], "application/json; charset=utf-8")
 
     @patch("auth_backend.ensure_schema")
     def test_auth_route_rejects_cross_origin_post(self, ensure_schema):

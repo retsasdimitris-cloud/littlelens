@@ -493,7 +493,7 @@ const creatorArtworkPromise = fetch("creator-covers.json?v=20261102-local-photos
 const titleArtworkPromise = fetch("title-covers.json?v=20261103-new-photos")
   .then((response) => response.ok ? response.json() : {})
   .catch(() => ({}));
-const titleContentPromise = fetch("title-content.json?v=20261204-greek-guide-guidance")
+const titleContentPromise = fetch("title-content.json?v=20261205-pdf-genres")
   .then((response) => response.ok ? response.json() : {})
   .catch(() => ({}));
 const pageSize = 40;
@@ -661,11 +661,21 @@ const greekTerms = {
   "Action violence": "Βία δράσης", "Animal peril": "Κίνδυνος για ζώα", "Anxiety": "Άγχος", "Belonging": "Αίσθηση του ανήκειν", "Cartoon action": "Κινούμενη δράση", "Cartoon combat": "Χιουμοριστικές μάχες", "Co-op play": "Συνεργατικό παιχνίδι", "Competition": "Ανταγωνισμός", "Creativity": "Δημιουργικότητα", "Creepy imagery": "Ανατριχιαστικές εικόνες", "Family": "Οικογένεια", "Family life": "Οικογενειακή ζωή", "Family pressure": "Οικογενειακή πίεση", "Family separation": "Οικογενειακός αποχωρισμός", "Family themes": "Οικογενειακά θέματα", "Fantasy action": "Φανταστική δράση", "Fantasy battles": "Φανταστικές μάχες", "Fantasy combat": "Φανταστικές συγκρούσεις", "Fantasy peril": "Φανταστικός κίνδυνος", "Fantasy violence": "Φανταστική βία", "Friendly competition": "Φιλικός ανταγωνισμός", "Friendship": "Φιλία", "Gentle humor": "Ήπιο χιούμορ", "Growing up": "Μεγαλώνοντας", "Horror": "Τρόμος", "Horror imagery": "Εικόνες τρόμου", "Intense peril": "Έντονος κίνδυνος", "Kindness": "Καλοσύνη", "Life themes": "Θέματα ζωής", "Loss": "Απώλεια", "Magic": "Μαγεία", "Mild language": "Ήπια γλώσσα", "Mild peril": "Ήπιος κίνδυνος", "Mythical violence": "Μυθολογική βία", "Ocean peril": "Θαλάσσιος κίνδυνος", "Online chat": "Διαδικτυακή συνομιλία", "Online features": "Διαδικτυακές λειτουργίες", "Online interactions": "Διαδικτυακές αλληλεπιδράσεις", "Online play": "Διαδικτυακό παιχνίδι", "Peril": "Κίνδυνος", "Sacrifice": "Θυσία", "Scary scenes": "Τρομακτικές σκηνές", "Survival themes": "Θέματα επιβίωσης", "Bullying": "Εκφοβισμός", "Awaiting review": "Σε αναμονή αξιολόγησης", "Difficult themes": "Δύσκολα θέματα", "Gentle learning": "Ήπια μάθηση", "Physical stunts": "Σωματικά ακροβατικά", "Science and engineering": "Επιστήμη και μηχανική", "Science topics": "Επιστημονικά θέματα", "Sponsored segments": "Χορηγούμενα τμήματα", "Varies by upload": "Διαφέρει ανά βίντεο", "Wildlife encounters": "Συναντήσεις με άγρια ζώα", "Violence": "Βία", "Not a fit": "Δεν ταίριαξε", "Poor fit": "Ταίριαξε λίγο", "Mixed fit": "Μέτρια", "Good fit": "Ταίριαξε καλά", "Great fit": "Ταίριαξε πολύ"
 };
 Object.assign(greekTerms, {
-  "Family": "Οικογένεια", "Books": "Βιβλία", "Film & TV": "Κινηματογράφος και τηλεόραση", "Comedy": "Κωμωδία", "Drama": "Δράμα", "Crime": "Έγκλημα", "Horror": "Τρόμος", "Thriller": "Θρίλερ", "Fantasy": "Φαντασία", "Action": "Δράση", "Adventure": "Περιπέτεια", "Strategy": "Στρατηγική", "RPG": "Παιχνίδια ρόλων", "Arcade": "Παιχνίδια arcade", "Simulation": "Προσομοίωση", "Sports": "Αθλητισμός", "Racing": "Αγώνες ταχύτητας", "Science": "Επιστήμη", "Learning": "Μάθηση", "Technology": "Τεχνολογία", "Art": "Τέχνη", "Music": "Μουσική", "Food": "Φαγητό", "Lifestyle": "Τρόπος ζωής", "Society": "Κοινωνία", "News": "Ειδήσεις", "Business": "Επιχειρήσεις", "Creators": "Δημιουργοί", "Travel": "Ταξίδια", "Gaming": "Βιντεοπαιχνίδια"
+  "Family": "Οικογένεια", "Books": "Βιβλία", "Film & TV": "Κινηματογράφος και τηλεόραση", "Comedy": "Κωμωδία", "Drama": "Δράμα", "Crime": "Έγκλημα", "Horror": "Τρόμος", "Thriller": "Θρίλερ", "Fantasy": "Φαντασία", "Action": "Δράση", "Adventure": "Περιπέτεια", "Strategy": "Στρατηγική", "RPG": "Παιχνίδια ρόλων", "Arcade": "Παιχνίδια arcade", "Simulation": "Προσομοίωση", "Sports": "Αθλητισμός", "Racing": "Αγώνες ταχύτητας", "Science": "Επιστήμη", "Learning": "Μάθηση", "Technology": "Τεχνολογία", "Art": "Τέχνη", "Music": "Μουσική", "Food": "Φαγητό", "Lifestyle": "Τρόπος ζωής", "Society": "Κοινωνία", "News": "Ειδήσεις", "Business": "Επιχειρήσεις", "Creators": "Δημιουργοί", "Travel": "Ταξίδια", "Gaming": "Βιντεοπαιχνίδια", "Nature": "Φύση", "Puzzle": "Γρίφος"
 });
 Object.assign(greekTerms, {
   "Violence & Combat": "Βία και μάχη",
   "Fear, Horror & Peril": "Φόβος, τρόμος και κίνδυνος",
+  "Physical Violence & Combat": "Σωματική βία και μάχη",
+  "Fantasy & Supernatural Combat": "Φανταστική και υπερφυσική μάχη",
+  "Animated & Cartoon Violence": "Βία σε κινούμενα σχέδια και καρτούν",
+  "Horror & Scary Imagery": "Τρόμος και τρομακτικές εικόνες",
+  "Creepy Content": "Ανατριχιαστικό περιεχόμενο",
+  "Intense Peril & Danger": "Έντονος κίνδυνος",
+  "Mild Peril & Danger": "Ήπιος κίνδυνος",
+  "Animal & Wildlife Encounters": "Επαφές με ζώα και άγρια ζωή",
+  "Ocean & Underwater Danger": "Ωκεάνιος και υποθαλάσσιος κίνδυνος",
+  "Survival Situations": "Καταστάσεις επιβίωσης",
   "Emotional & Sensitive Themes": "Συναισθηματικά και ευαίσθητα θέματα",
   "Online & Digital Content": "Διαδικτυακό και ψηφιακό περιεχόμενο",
   "Behavior & Social Pressure": "Συμπεριφορά και κοινωνική πίεση",
@@ -871,44 +881,103 @@ const themeNotes = {
   "Violence": { concern: true, note: "Violence is a notable part of the story; its intensity can vary across episodes or scenes." },
 };
 const avoidThemeGroups = {
-  "Violence & Combat": ["Action violence", "Cartoon combat", "Fantasy combat", "Fantasy action", "Fantasy battles", "Fantasy violence", "Mythical violence", "Violence"],
-  "Fear, Horror & Peril": ["Creepy imagery", "Horror", "Horror imagery", "Scary scenes", "Peril", "Intense peril", "Mild peril", "Fantasy peril", "Animal peril", "Ocean peril", "Wildlife encounters", "Survival themes"],
+  "Violence & Combat": [
+    "Physical Violence & Combat",
+    "Fantasy & Supernatural Combat",
+    "Animated & Cartoon Violence",
+  ],
+  "Fear, Horror & Peril": [
+    "Horror & Scary Imagery",
+    "Creepy Content",
+    "Intense Peril & Danger",
+    "Mild Peril & Danger",
+    "Animal & Wildlife Encounters",
+    "Ocean & Underwater Danger",
+    "Survival Situations",
+  ],
   "Emotional & Sensitive Themes": ["Bullying", "Difficult themes", "Family separation", "Loss", "Anxiety", "Family pressure", "Sacrifice"],
   "Online & Digital Content": ["Online features", "Online interactions", "Online chat", "Online play"],
   "Behavior & Social Pressure": ["Competition", "Physical stunts"],
   "Language & Content Variability": ["Mild language", "Sponsored segments", "Varies by upload"],
 };
+const avoidThemeOptions = {
+  "Physical Violence & Combat": ["Action violence", "Violence"],
+  "Fantasy & Supernatural Combat": ["Fantasy combat", "Fantasy action", "Fantasy battles", "Fantasy violence", "Mythical violence"],
+  "Animated & Cartoon Violence": ["Cartoon combat", "Cartoon action"],
+  "Horror & Scary Imagery": ["Horror", "Horror imagery", "Scary scenes"],
+  "Creepy Content": ["Creepy imagery"],
+  "Intense Peril & Danger": ["Intense peril", "Fantasy peril", "Peril"],
+  "Mild Peril & Danger": ["Mild peril", "Peril"],
+  "Animal & Wildlife Encounters": ["Animal peril", "Wildlife encounters"],
+  "Ocean & Underwater Danger": ["Ocean peril"],
+  "Survival Situations": ["Survival themes"],
+};
+const legacyAvoidThemeOptions = {
+  "Action violence": "Physical Violence & Combat",
+  "Violence": "Physical Violence & Combat",
+  "Cartoon combat": "Animated & Cartoon Violence",
+  "Cartoon action": "Animated & Cartoon Violence",
+  "Fantasy combat": "Fantasy & Supernatural Combat",
+  "Fantasy action": "Fantasy & Supernatural Combat",
+  "Fantasy battles": "Fantasy & Supernatural Combat",
+  "Fantasy violence": "Fantasy & Supernatural Combat",
+  "Mythical violence": "Fantasy & Supernatural Combat",
+  "Horror": "Horror & Scary Imagery",
+  "Horror imagery": "Horror & Scary Imagery",
+  "Scary scenes": "Horror & Scary Imagery",
+  "Creepy imagery": "Creepy Content",
+  "Intense peril": "Intense Peril & Danger",
+  "Mild peril": "Mild Peril & Danger",
+  "Fantasy peril": "Intense Peril & Danger",
+  "Peril": "Intense Peril & Danger",
+  "Animal peril": "Animal & Wildlife Encounters",
+  "Wildlife encounters": "Animal & Wildlife Encounters",
+  "Ocean peril": "Ocean & Underwater Danger",
+  "Survival themes": "Survival Situations",
+};
+function normalizeAvoidPreferences(selected) {
+  if (!Array.isArray(selected)) return [];
+  return [...new Set(selected.map((theme) => legacyAvoidThemeOptions[theme] || theme))];
+}
+function expandAvoidPreferences(selected) {
+  const tags = new Set();
+  normalizeAvoidPreferences(selected).forEach((theme) => {
+    if (avoidThemeOptions[theme]) avoidThemeOptions[theme].forEach((tag) => tags.add(tag));
+    else tags.add(theme);
+  });
+  return tags;
+}
 const genreOptions = {
-  "Family": /family|children|childhood|preschool|nursery|family-friendly|pretend play|toy-based|school fiction|school story/i,
-  "Books": /book|literature|literary|fiction|stories|storytelling|manga|graphic novel|memoir|poetry|legendarium|allegory/i,
-  "Film & TV": /film|live action|documentar(y|ies)|anthology|sitcom|mockumentary|scripted drama|period drama|television|animation|anime|stop-motion|visual effects|special effects/i,
-  "Comedy": /comedy|humor|parody|satire|slapstick|improv|sketch|pranks|physical comedy|surreal comedy|internet humor/i,
-  "Drama": /drama|romance|relationship|coming-of-age|slice of life|feel-good|life lessons/i,
-  "Crime": /crime|mystery|detective|investigation|police procedural|heist/i,
-  "Horror": /horror|gothic|paranormal|scary/i,
-  "Thriller": /thriller|spy|post-apocalyptic|dystopian|survival/i,
-  "Fantasy": /fantasy|myth|magical|magic|fairy tale|supernatural/i,
   "Action": /action|combat|shooter|fighting|brawler|hack-and-slash|martial arts|boxing|military|battle royale|vehicle combat|run-and-gun|hero shooter|soulslike|vigilante|stealth|war$/i,
   "Adventure": /adventure|exploration|open-world|location-based|road trip|pirate fiction|winter adventure/i,
-  "Strategy": /puzzle|strategy|tactical|turn-based|tower defense|social deduction|critical thinking|4x|card battler/i,
-  "RPG": /rpg|role-playing|narrative|choice-based/i,
   "Arcade": /platform|arcade|casual|runner|match-three|board game|party game|minigames|point-and-click|boss rush|metroidvania|motion-controlled|\bgame\b/i,
-  "Simulation": /simulation|building|construction|management|base building|city-building|farming|resource management|virtual pet|theme park|sandbox|playset|empire building/i,
-  "Sports": /sport|football|basketball|skateboarding|skiing|snowboarding|wrestling|exercise|fitness|hunting|competition|competitive|esports|trick shots|stunts|vehicular soccer/i,
-  "Racing": /racing|driving|vehicle|motorsport|aviation|flight simulation|demolition derby|kart|time trial/i,
-  "Science": /science|stem|nature|animal|wildlife|environment|biology|chemistry|physics|mathematics|anatomy|geography/i,
-  "Learning": /education|educational|learning|tutorial|informational|explainer|phonics|speech development|experiments|demonstrations|research|language learning/i,
-  "Technology": /technology|engineering|computer|programming|electronics|gadgets|hacking|robotics|invention|innovation|diy|making|pc building/i,
   "Art": /art|drawing|design|creative|craft|illustration|photography|filmmaking|video editing/i,
-  "Music": /music|dance|musical|performance|acting|celebrity entertainment/i,
-  "Food": /food|cook|culinary|baking|recipes|nutrition/i,
-  "Lifestyle": /lifestyle|health|wellness|beauty|makeup|skincare|personal development|self-help|self-improvement|motivation|inspirational|disability representation|reproductive|women's health|medical|medicine|cleaning|fashion|relaxing|psychology/i,
-  "Society": /social|culture|feminism|philanthropy|debate|opinion|philosoph|personal experiences|personal stories/i,
-  "News": /politic|current affairs|current events|journalism|news|commentary|media theory/i,
+  "Books": /book|literature|literary|fiction|stories|storytelling|manga|graphic novel|memoir|poetry|legendarium|allegory/i,
   "Business": /business|finance|economic|entrepreneurship|marketing|consumer|product reviews|wealth|organization/i,
+  "Comedy": /comedy|humor|parody|satire|slapstick|improv|sketch|pranks|physical comedy|surreal comedy|internet humor/i,
   "Creators": /vlog|stream|reaction|unboxing|let's plays|commentary|interviews|podcast|variety|group entertainment|entertainment|reviews|online platform|social media|talk show/i,
-  "Travel": /histor|travel|nautical|western|space opera|space simulation/i,
+  "Crime": /crime|mystery|detective|investigation|police procedural|heist/i,
+  "Drama": /drama|romance|relationship|coming-of-age|slice of life|feel-good|life lessons/i,
+  "Family": /family|children|childhood|preschool|nursery|family-friendly|pretend play|toy-based|school fiction|school story/i,
+  "Fantasy": /fantasy|myth|magical|magic|fairy tale|supernatural/i,
+  "Film & TV": /film|live action|documentar(y|ies)|anthology|sitcom|mockumentary|scripted drama|period drama|television|animation|anime|stop-motion|visual effects|special effects/i,
+  "Food": /food|cook|culinary|baking|recipes|nutrition/i,
   "Gaming": /activities|among us|atmospheric|augmented reality|biography|call of duty|challenges|collection|cooperative multiplayer|cosmetics|cozy mmo|creativity|creature collection|crossover|disney|epic|first-person|fortnite|gacha|gaming|indie|lego|\bmoba\b|movement|multiplayer|pokémon|remastered collection|school$|superhero|toys-to-life|transformation-based gameplay|user-generated content|valorant|virtual world|young adult/i,
+  "Horror": /horror|gothic|paranormal|scary/i,
+  "Learning": /education|educational|learning|tutorial|informational|explainer|phonics|speech development|experiments|demonstrations|research|language learning/i,
+  "Lifestyle": /lifestyle|health|wellness|beauty|makeup|skincare|personal development|self-help|self-improvement|motivation|inspirational|disability representation|reproductive|women's health|medical|medicine|cleaning|fashion|relaxing|psychology/i,
+  "Music": /music|dance|musical|performance|acting|celebrity entertainment/i,
+  "News": /politic|current affairs|current events|journalism|news|commentary|media theory/i,
+  "Racing": /racing|driving|vehicle|motorsport|aviation|flight simulation|demolition derby|kart|time trial/i,
+  "RPG": /rpg|role-playing|narrative|choice-based/i,
+  "Science": /science|stem|nature|animal|wildlife|environment|biology|chemistry|physics|mathematics|anatomy|geography/i,
+  "Simulation": /simulation|building|construction|management|base building|city-building|farming|resource management|virtual pet|theme park|sandbox|playset|empire building/i,
+  "Society": /social|culture|feminism|philanthropy|debate|opinion|philosoph|personal experiences|personal stories/i,
+  "Sports": /sport|football|basketball|skateboarding|skiing|snowboarding|wrestling|exercise|fitness|hunting|competition|competitive|esports|trick shots|stunts|vehicular soccer/i,
+  "Strategy": /puzzle|strategy|tactical|turn-based|tower defense|social deduction|critical thinking|4x|card battler/i,
+  "Technology": /technology|engineering|computer|programming|electronics|gadgets|hacking|robotics|invention|innovation|diy|making|pc building/i,
+  "Thriller": /thriller|spy|post-apocalyptic|dystopian|survival/i,
+  "Travel": /histor|travel|nautical|western|space opera|space simulation/i,
 };
 const learningGoalOptions = {
   "Critical thinking": /critical thinking|reasoning|logic|deduction|investigat|analy[sz]|decision making|strateg(y|ic)|debate|mystery/i,
@@ -956,6 +1025,10 @@ const legacyAccountStorageKeys = {
   profileSetupComplete: "little-lens-profile-setup-complete",
 };
 let activeAccountStoragePrefix = null;
+let accountProfileSyncReady = false;
+let accountProfileSyncPromise = Promise.resolve();
+let accountProfileSyncGeneration = 0;
+let accountProfileSyncError = null;
 
 function getAccountStoragePrefix(username) {
   return `little-lens-account-${encodeURIComponent(username.trim().toLowerCase())}-`;
@@ -994,7 +1067,7 @@ function normalizeProfiles(storedProfiles) {
     age: Math.min(18, Math.max(2, Number(profile.age) || 8)),
     avatar: profileAvatarOptions.includes(profile.avatar) ? profile.avatar : defaultProfile.avatar,
     genres: migrateGenrePreferences(profile.genres),
-    avoid: Array.isArray(profile.avoid) ? profile.avoid : [],
+    avoid: normalizeAvoidPreferences(profile.avoid),
     learning: Array.isArray(profile.learning) ? profile.learning.filter((goal) => learningGoalOptions[goal]) : [],
     likes: Array.isArray(profile.likes) ? profile.likes : [],
     searches: Array.isArray(profile.searches) ? profile.searches : [],
@@ -1045,6 +1118,7 @@ function getParentAvatar() {
 
 function persistParentAccount() {
   writeAccountData("parentAccount", parentAccount);
+  scheduleAccountProfileSync();
 }
 
 const authGate = document.querySelector("#auth-gate");
@@ -1053,6 +1127,143 @@ const appShell = document.querySelector(".app-shell");
 const authMessage = document.querySelector("#auth-message");
 const loginForm = document.querySelector("#login-form");
 const signupForm = document.querySelector("#signup-form");
+const accountSyncStatus = document.querySelector("#account-sync-status");
+const accountSyncMessage = document.querySelector("#account-sync-message");
+const accountSyncRetry = document.querySelector("#account-sync-retry");
+
+function accountProfileSnapshot() {
+  return {
+    parentAccount,
+    profiles,
+    activeProfile: activeProfileId,
+    profileSetupComplete: readAccountData("profileSetupComplete", false) === true,
+  };
+}
+
+function setAccountSyncStatus(message, isError = false) {
+  accountSyncMessage.textContent = message;
+  accountSyncStatus.hidden = !message;
+  accountSyncStatus.classList.toggle("is-error", isError);
+  accountSyncRetry.hidden = !isError;
+}
+
+async function saveAccountProfile(snapshot) {
+  const response = await fetch("/api/profile", {
+    method: "PUT",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(snapshot),
+  });
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(t("authServerUnavailable"));
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error(t("authServerUnavailable"));
+  }
+  if (!response.ok) throw new Error(data.error || t("authServerUnavailable"));
+  if (data.saved !== true) throw new Error(t("authServerUnavailable"));
+}
+
+function enqueueAccountProfileSync(snapshot = accountProfileSnapshot()) {
+  const generation = accountProfileSyncGeneration;
+  const operation = accountProfileSyncPromise
+    .catch(() => {})
+    .then(() => saveAccountProfile(snapshot));
+  accountProfileSyncPromise = operation;
+  operation.then(() => {
+    if (generation !== accountProfileSyncGeneration) return;
+    accountProfileSyncError = null;
+    setAccountSyncStatus("");
+  }, (error) => {
+    if (generation !== accountProfileSyncGeneration) return;
+    accountProfileSyncError = error;
+    setAccountSyncStatus(
+      currentLanguage === "el"
+        ? "Δεν ήταν δυνατή η αποθήκευση του προφίλ στον διακομιστή."
+        : "Your profile could not be saved to the account server.",
+      true,
+    );
+  });
+  return operation;
+}
+
+function scheduleAccountProfileSync() {
+  if (!authenticatedUser || !accountProfileSyncReady) return;
+  accountProfileSyncGeneration += 1;
+  accountProfileSyncError = null;
+  setAccountSyncStatus(currentLanguage === "el" ? "Αποθήκευση προφίλ…" : "Saving profile…");
+  void enqueueAccountProfileSync();
+}
+
+async function flushAccountProfileSync() {
+  await accountProfileSyncPromise;
+  if (accountProfileSyncError) throw accountProfileSyncError;
+}
+
+async function loadAccountProfile() {
+  accountProfileSyncReady = false;
+  const response = await fetch("/api/profile", {
+    credentials: "same-origin",
+    cache: "no-store",
+  });
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(t("authServerUnavailable"));
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error(t("authServerUnavailable"));
+  }
+  if (!response.ok) throw new Error(data.error || t("authServerUnavailable"));
+  if (data.profile === null) {
+    accountProfileSyncReady = true;
+    try {
+      await enqueueAccountProfileSync();
+    } catch (error) {
+      accountProfileSyncReady = false;
+      throw error;
+    }
+    return;
+  }
+  const remoteProfile = data.profile;
+  if (
+    !remoteProfile || typeof remoteProfile !== "object" || Array.isArray(remoteProfile)
+    || !remoteProfile.parentAccount || typeof remoteProfile.parentAccount !== "object"
+    || !Array.isArray(remoteProfile.profiles) || !remoteProfile.profiles.length
+    || typeof remoteProfile.activeProfile !== "string"
+    || typeof remoteProfile.profileSetupComplete !== "boolean"
+  ) {
+    throw new Error(t("authServerUnavailable"));
+  }
+  parentAccount = normalizeParentAccount(remoteProfile.parentAccount);
+  profiles = normalizeProfiles(remoteProfile.profiles);
+  activeProfileId = remoteProfile.activeProfile;
+  if (!profiles.some((profile) => profile.id === activeProfileId)) activeProfileId = profiles[0].id;
+  writeAccountData("parentAccount", parentAccount);
+  writeAccountData("profiles", profiles);
+  writeAccountData("activeProfile", activeProfileId);
+  writeAccountData("profileSetupComplete", remoteProfile.profileSetupComplete);
+  accountProfileSyncError = null;
+  accountProfileSyncReady = true;
+}
+
+accountSyncRetry.addEventListener("click", async () => {
+  accountSyncRetry.disabled = true;
+  accountProfileSyncGeneration += 1;
+  setAccountSyncStatus(currentLanguage === "el" ? "Αποθήκευση προφίλ…" : "Saving profile…");
+  try {
+    await enqueueAccountProfileSync();
+  } catch {
+    // The failed save is displayed in the status region.
+  } finally {
+    accountSyncRetry.disabled = false;
+  }
+});
 
 function showAuthMessage(message, isError = false) {
   authMessage.textContent = message;
@@ -1093,7 +1304,7 @@ async function postAuthRequest(path, payload) {
   return data;
 }
 
-function enterAuthenticatedApp(user) {
+async function enterAuthenticatedApp(user) {
   if (!user || typeof user.username !== "string") throw new Error("The account server returned an invalid session.");
   if (authenticatedUser?.username !== user.username) clearTitleReviewCache();
   if (activeAccountStoragePrefix !== getAccountStoragePrefix(user.username)) {
@@ -1107,8 +1318,7 @@ function enterAuthenticatedApp(user) {
     document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("is-active", button.dataset.view === "discover"));
   }
   authenticatedUser = { username: user.username };
-  parentAccount = { ...parentAccount, name: user.username };
-  persistParentAccount();
+  await loadAccountProfile();
   document.querySelector("#parent-name").value = user.username;
   appShell.hidden = false;
   authGate.hidden = true;
@@ -1126,7 +1336,10 @@ async function restoreAuthentication() {
     const response = await fetch("/api/session", { credentials: "same-origin", cache: "no-store" });
     if (!response.ok) throw new Error("Account service is unavailable.");
     const session = await response.json();
-    if (session.authenticated) enterAuthenticatedApp(session);
+    if (!session || typeof session !== "object" || Array.isArray(session) || typeof session.authenticated !== "boolean") {
+      throw new Error("The account server returned an invalid session.");
+    }
+    if (session.authenticated) await enterAuthenticatedApp(session);
     else {
       authGate.hidden = false;
       appShell.hidden = true;
@@ -1149,7 +1362,7 @@ async function handleAuthentication(form, endpoint) {
     const payload = Object.fromEntries(new FormData(form).entries());
     const user = await postAuthRequest(endpoint, payload);
     form.reset();
-    enterAuthenticatedApp(user);
+    await enterAuthenticatedApp(user);
   } catch (error) {
     showAuthMessage(error.message || t("authServerUnavailable"), true);
   } finally {
@@ -1232,6 +1445,7 @@ function getGreekRatingStatus(item) {
 function persistProfiles() {
   writeAccountData("profiles", profiles);
   writeAccountData("activeProfile", activeProfileId);
+  scheduleAccountProfileSync();
 }
 
 function itemSearchText(item) {
@@ -1379,7 +1593,7 @@ function getLikedRecommendations() {
       const age = getAgeInfo(item).age;
       return !savedTitleKeys.has(titleKey(item))
         && (age === null || age <= getAgeLimit())
-        && !(item.tags || []).some((tag) => profile.avoid.includes(tag))
+        && !(item.tags || []).some((tag) => expandAvoidPreferences(profile.avoid).has(tag))
         && ((item.tags || []).length > 0 || item.genres);
     })
     .map((item) => {
@@ -1781,7 +1995,7 @@ function getVisibleTitles(correctedTitles = []) {
     const matchesType = state.type === "all" || item.type === state.type;
     const age = getAgeInfo(item).age;
     const matchesAge = searchIgnoresProfileFilters || age === null || age <= getAgeLimit();
-    const matchesAvoid = searchIgnoresProfileFilters || !(item.tags || []).some((tag) => profile.avoid.includes(tag));
+    const matchesAvoid = searchIgnoresProfileFilters || !(item.tags || []).some((tag) => expandAvoidPreferences(profile.avoid).has(tag));
     const matchesSaved = state.view !== "saved" || savedTitleKeys.has(titleKey(item));
     const compactTitle = typoLimit ? compactSearchText(item.title) : "";
     const matchesQuery = !query || correctedTitleSet.has(item.title) || (queryTokens.length > 0 && (hasExactMatches
@@ -1802,7 +2016,7 @@ function getSearchFitWarning(item) {
   if (age !== null && age > profile.age) {
     reasons.push(t("searchAgeMismatch", { age, profileAge: profile.age }));
   }
-  const avoidedThemes = (item.tags || []).filter((tag) => profile.avoid.includes(tag));
+  const avoidedThemes = (item.tags || []).filter((tag) => expandAvoidPreferences(profile.avoid).has(tag));
   if (avoidedThemes.length) {
     reasons.push(t("searchSensitivityMismatch", { themes: avoidedThemes.map(localizeTerm).join(", ") }));
   }
@@ -2492,6 +2706,7 @@ document.querySelector("#profile-form").addEventListener("submit", (event) => {
   activeProfileId = updatedProfile.id;
   persistProfiles();
   writeAccountData("profileSetupComplete", true);
+  scheduleAccountProfileSync();
   profileDialog.close();
   render();
 });
@@ -2499,8 +2714,10 @@ document.querySelector("#profile-form").addEventListener("submit", (event) => {
 results.addEventListener("click", async (event) => {
   if (!event.target.closest("[data-logout]")) return;
   try {
+    await flushAccountProfileSync();
     await postAuthRequest("/api/logout");
     authenticatedUser = null;
+    accountProfileSyncReady = false;
     clearTitleReviewCache();
     appShell.hidden = true;
     authGate.hidden = false;

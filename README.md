@@ -42,10 +42,11 @@ browser receives an HttpOnly session cookie, not a password or session token
 in local storage. The database is outside the static app's served directory.
 Reviews and ratings are stored in that database, attributed to the account
 username, and visible to all signed-in users. Each account can update its own
-review for a title without replacing another user's review.
-Family profiles, saved titles, and profile preferences are kept in browser
-storage under separate per-username keys, so accounts on the same device do
-not share that information. This profile data does not sync across devices.
+review for a title without replacing another user's review. Family profiles,
+saved titles, profile preferences, and the active child profile are stored
+with the account in the database. Existing browser-stored profile data is
+migrated to the account database the first time that account signs in after
+this update.
 
 For a deployment, terminate HTTPS at the web server and set
 `LITTLELENS_COOKIE_SECURE=1`. Keep the SQLite database on persistent storage
@@ -55,11 +56,13 @@ single-process app server, not a production reverse proxy.
 ## Deploying on Vercel
 
 The Vercel API routes use Neon/Postgres for persistent accounts, sessions,
-reviews, and sign-in rate limits. Connect a Neon database to the Vercel project
-and expose its connection string as `POSTGRES_URL` (or `DATABASE_URL`), then
-redeploy. The API creates its tables automatically. Do not use the local
-SQLite database for a Vercel deployment: serverless filesystems are temporary
-and are not shared across instances.
+reviews, family profiles, and sign-in rate limits. Connect a Neon database to
+the Vercel project and expose its connection string as `POSTGRES_URL` (or
+`DATABASE_URL`), then redeploy. The API creates its tables automatically.
+Without that database environment variable, account endpoints return a JSON
+service error and cannot persist accounts. Do not use the local SQLite
+database for a Vercel deployment: serverless filesystems are temporary and
+are not shared across instances.
 
 Local SQLite accounts are separate from the Vercel database. An account can
 only be used on Vercel if it was created in that database or was explicitly

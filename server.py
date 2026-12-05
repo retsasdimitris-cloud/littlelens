@@ -55,6 +55,11 @@ CREATE TABLE IF NOT EXISTS reviews (
     PRIMARY KEY (user_id, title_key)
 );
 CREATE INDEX IF NOT EXISTS reviews_by_title ON reviews(title_key, created_at);
+CREATE TABLE IF NOT EXISTS user_profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data TEXT NOT NULL CHECK(json_valid(data)),
+    updated_at INTEGER NOT NULL
+);
 """
 
 
@@ -99,6 +104,13 @@ class AuthHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def send_error(self, code, message=None, explain=None):
+        if urlsplit(self.path).path.startswith("/api/"):
+            error = "Method not allowed." if code == 501 else "Invalid request."
+            self.send_json(code, {"error": error})
+            return
+        super().send_error(code, message, explain)
+
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -141,7 +153,7 @@ class AuthHandler(SimpleHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError as error:
             raise ValueError("Invalid request body.") from error
-        if length < 1 or length > 8192:
+        if length < 1 or length > 65536:
             raise ValueError("Invalid request body.")
         try:
             payload = json.loads(self.rfile.read(length))
@@ -247,6 +259,18 @@ class AuthHandler(SimpleHTTPRequestHandler):
                 for row in rows
             }
             self.send_json(200, {"summaries": summaries})
+            return
+        if path == "/api/profile":
+            user = self.client_session()
+            if not user:
+                self.send_json(401, {"error": "Please sign in to view your profile."})
+                return
+            with database_connection() as connection:
+                row = connection.execute(
+                    "SELECT data FROM user_profiles WHERE user_id = ?",
+                    (user["id"],),
+                ).fetchone()
+            self.send_json(200, {"profile": json.loads(row["data"]) if row else None})
             return
         if path == "/api/reviews":
             user = self.client_session()
@@ -423,6 +447,44 @@ class AuthHandler(SimpleHTTPRequestHandler):
             self.send_json(401, {"error": "Username or password is incorrect."})
             return
         self.send_json(200, {"authenticated": True, "username": user["username"]}, [("Set-Cookie", self.make_session(user["id"]))])
+
+    def do_PUT(self):
+        if urlsplit(self.path).path != "/api/profile":
+            self.send_json(404, {"error": "Not found."})
+            return
+        if not self.request_is_same_origin():
+            self.send_json(403, {"error": "Request origin was rejected."})
+            return
+        user = self.client_session()
+        if not user:
+            self.send_json(401, {"error": "Please sign in to save your profile."})
+            return
+        try:
+            payload = self.read_json()
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+            return
+        profiles = payload.get("profiles")
+        if (
+            not isinstance(payload.get("parentAccount"), dict)
+            or not isinstance(profiles, list)
+            or not profiles
+            or len(profiles) > 50
+            or not isinstance(payload.get("activeProfile"), str)
+            or not isinstance(payload.get("profileSetupComplete"), bool)
+        ):
+            self.send_json(400, {"error": "Invalid profile data."})
+            return
+        with database_connection() as connection:
+            connection.execute(
+                """INSERT INTO user_profiles (user_id, data, updated_at)
+                   VALUES (?, ?, ?)
+                   ON CONFLICT(user_id) DO UPDATE SET
+                       data = excluded.data,
+                       updated_at = excluded.updated_at""",
+                (user["id"], json.dumps(payload, ensure_ascii=False), int(time.time())),
+            )
+        self.send_json(200, {"saved": True})
 
 
 def main():

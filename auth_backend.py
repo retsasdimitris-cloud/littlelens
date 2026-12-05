@@ -1,6 +1,7 @@
 import hashlib
 import http.cookies
 import json
+import logging
 import os
 import re
 import secrets
@@ -48,6 +49,11 @@ DB_SCHEMA = (
         PRIMARY KEY (user_id, title_key)
     )""",
     "CREATE INDEX IF NOT EXISTS reviews_by_title ON reviews(title_key, created_at)",
+    """CREATE TABLE IF NOT EXISTS user_profiles (
+        user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        data JSONB NOT NULL CHECK(jsonb_typeof(data) = 'object'),
+        updated_at BIGINT NOT NULL
+    )""",
     """CREATE TABLE IF NOT EXISTS auth_attempts (
         address_hash TEXT NOT NULL,
         attempted_at DOUBLE PRECISION NOT NULL
@@ -105,7 +111,7 @@ def read_json(handler):
         length = int(handler.headers.get("Content-Length", "0"))
     except ValueError:
         respond(400, {"error": "Invalid request body."})
-    if length < 1 or length > 8192:
+    if length < 1 or length > 65536:
         respond(400, {"error": "Invalid request body."})
     try:
         payload = json.loads(handler.rfile.read(length))
@@ -192,6 +198,45 @@ def auth_rate_limited(handler):
 def get_session(handler):
     user = client_session(handler)
     respond(200, {"authenticated": bool(user), "username": user["username"] if user else None})
+
+
+def get_profile(handler):
+    user = client_session(handler)
+    if not user:
+        respond(401, {"error": "Please sign in to view your profile."})
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT data FROM user_profiles WHERE user_id = %s", (user["id"],))
+            row = cursor.fetchone()
+    respond(200, {"profile": row["data"] if row else None})
+
+
+def save_profile(handler):
+    user = client_session(handler)
+    if not user:
+        respond(401, {"error": "Please sign in to save your profile."})
+    payload = read_json(handler)
+    profiles = payload.get("profiles")
+    if (
+        not isinstance(payload.get("parentAccount"), dict)
+        or not isinstance(profiles, list)
+        or not profiles
+        or len(profiles) > 50
+        or not isinstance(payload.get("activeProfile"), str)
+        or not isinstance(payload.get("profileSetupComplete"), bool)
+    ):
+        respond(400, {"error": "Invalid profile data."})
+    with connect_database() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """INSERT INTO user_profiles (user_id, data, updated_at)
+                   VALUES (%s, %s::jsonb, %s)
+                   ON CONFLICT(user_id) DO UPDATE SET
+                       data = EXCLUDED.data,
+                       updated_at = EXCLUDED.updated_at""",
+                (user["id"], json.dumps(payload, ensure_ascii=False), int(time.time())),
+            )
+    respond(200, {"saved": True})
 
 
 def get_reviews(handler):
@@ -361,17 +406,22 @@ def save_review(handler):
 def dispatch(handler, route, method):
     if method == "POST" and route not in {"login", "signup", "logout", "reviews"}:
         respond(404, {"error": "Not found."})
-    if method == "GET" and route not in {"session", "reviews", "review-summaries"}:
+    if method == "PUT" and route != "profile":
         respond(404, {"error": "Not found."})
-    if method == "POST" and not request_is_same_origin(handler):
+    if method == "GET" and route not in {"session", "profile", "reviews", "review-summaries"}:
+        respond(404, {"error": "Not found."})
+    if method in {"POST", "PUT"} and not request_is_same_origin(handler):
         respond(403, {"error": "Request origin was rejected."})
     ensure_schema()
     if method == "GET":
         {
             "session": get_session,
+            "profile": get_profile,
             "reviews": get_reviews,
             "review-summaries": get_review_summaries,
         }[route](handler)
+    elif method == "PUT":
+        save_profile(handler)
     elif route == "logout":
         logout(handler)
     elif route == "signup":
@@ -384,16 +434,26 @@ def dispatch(handler, route, method):
 
 def create_handler(route):
     class RequestHandler(BaseHTTPRequestHandler):
+        def send_error(self, code, message=None, explain=None):
+            payload = {"error": "Method not allowed." if code == 501 else "Invalid request."}
+            json_response(self, code, payload)
+
         def _dispatch(self, method):
             try:
                 dispatch(self, route, method)
             except ApiResponse as response:
                 json_response(self, response.status, response.payload, response.headers)
+            except Exception:
+                logging.exception("Account API request failed for %s", route)
+                json_response(self, 500, {"error": "The account service is temporarily unavailable."})
 
         def do_GET(self):
             self._dispatch("GET")
 
         def do_POST(self):
             self._dispatch("POST")
+
+        def do_PUT(self):
+            self._dispatch("PUT")
 
     return RequestHandler
