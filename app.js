@@ -2543,10 +2543,41 @@ document.querySelectorAll(".filter-chip").forEach((button) => button.addEventLis
   render();
 }));
 
+const mobileNavigation = window.matchMedia("(max-width: 767px)");
+const mobileMenuToggle = document.querySelector(".mobile-menu-toggle");
+const mobileMenuClose = document.querySelector(".mobile-nav-close");
+const mobileNavigationBackdrop = document.querySelector(".mobile-nav-backdrop");
+const sidebar = document.querySelector(".sidebar");
+
+function setMobileNavigationOpen(isOpen, restoreFocus = false) {
+  if (isOpen && !mobileNavigation.matches) return;
+  appShell.classList.toggle("mobile-nav-open", isOpen);
+  document.body.classList.toggle("mobile-nav-open", isOpen);
+  mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+  mobileMenuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  mobileNavigationBackdrop.setAttribute("aria-hidden", String(!isOpen));
+  sidebar.setAttribute("aria-hidden", String(mobileNavigation.matches && !isOpen));
+  sidebar.inert = mobileNavigation.matches && !isOpen;
+  if (isOpen) mobileMenuClose.focus();
+  else if (restoreFocus && mobileNavigation.matches) mobileMenuToggle.focus();
+}
+
+mobileMenuToggle.addEventListener("click", () => setMobileNavigationOpen(true));
+mobileMenuClose.addEventListener("click", () => setMobileNavigationOpen(false, true));
+mobileNavigationBackdrop.addEventListener("click", () => setMobileNavigationOpen(false, true));
+mobileNavigation.addEventListener("change", () => setMobileNavigationOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && appShell.classList.contains("mobile-nav-open")) {
+    setMobileNavigationOpen(false, true);
+  }
+});
+setMobileNavigationOpen(false);
+
 document.querySelectorAll(".nav-link").forEach((button) => button.addEventListener("click", () => {
   state.view = button.dataset.view;
   state.page = 1;
   document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("is-active", link === button));
+  setMobileNavigationOpen(false, true);
   render();
 }));
 

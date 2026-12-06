@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261205-account-profile-sync" />
-    <script src="app.js?v=20261205-account-profile-sync" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261206-mobile-hero" />
+    <script src="app.js?v=20261206-mobile-navigation" defer></script>
   </head>
   <body>
     <main id="auth-loading" class="auth-loading" aria-label="Checking your sign-in">
@@ -65,11 +65,15 @@
         <span id="account-sync-message"></span>
         <button id="account-sync-retry" type="button" hidden>Retry</button>
       </div>
-      <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="#home" aria-label="Little Lens home">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 9.5 16 5l12 4.5v13L16 27 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="m16 10.8 1.6 3.7 3.6 1.5-3.6 1.5-1.6 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="currentColor"/></svg></span>
-          <span class="brand-name">little<span>lens</span></span>
-        </a>
+      <div class="mobile-nav-backdrop" aria-hidden="true"></div>
+      <aside id="main-navigation" class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-header">
+          <a class="brand" href="#home" aria-label="Little Lens home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 9.5 16 5l12 4.5v13L16 27 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="m16 10.8 1.6 3.7 3.6 1.5-3.6 1.5-1.6 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="currentColor"/></svg></span>
+            <span class="brand-name">little<span>lens</span></span>
+          </a>
+          <button class="mobile-nav-close" type="button" aria-label="Close navigation">×</button>
+        </div>
         <p class="sidebar-label">YOUR FAMILY</p>
         <button class="nav-link is-active" data-view="discover" type="button"><span class="nav-icon" aria-hidden="true">⌕</span> Discover</button>
         <button class="nav-link" data-view="profile" type="button"><span class="nav-icon" aria-hidden="true">◉</span> My profile</button>
@@ -85,6 +89,9 @@
 
       <main id="home" class="main-content">
         <header class="topbar">
+        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
           <span class="breadcrumb">FAMILY GUIDE <span>/</span> <strong id="breadcrumb-current">DISCOVER</strong></span>
           <div class="topbar-actions">
             <div class="language-switch" role="group" aria-label="Language">
