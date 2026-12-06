@@ -2981,6 +2981,16 @@ function showTitleDetails(item) {
   const availabilitySection = ["movie", "series"].includes(item.type)
     ? `<p class="streaming-availability"><strong>${t("whereToWatch")}</strong> <span id="streaming-availability" role="status">${t("availabilityLoading")}</span></p>`
     : "";
+  const ageInlineLabel = ageInfo.officialRating
+    ? t("officialRating")
+    : ageInfo.age === null
+      ? t("ageStatus")
+      : t("suggestedAge");
+  const ageInlineValue = ageInfo.age === null
+    ? t("research")
+    : ageInfo.age === 0
+      ? t("allAges")
+      : `${ageInfo.age}+`;
   const descriptionSentences = titleDescription.match(/[^.!?]+[.!?]+|[^.!?]+$/gu)?.map((sentence) => sentence.trim()).filter(Boolean) || [];
   const fitReasonPattern = currentLanguage === "el"
     ? /εξερευν|αναδεικνύ|προάγ|ενθαρρ|υποστηρ|εισάγ|εμπνέ|διδάσκ|προσφέρ|παρέχ|θετικ.{0,30}μήνυμα|μπορεί να βοηθήσ|μπορεί να ενισχύσ|ευκαιρί|συμβάλλει|καλλιεργεί/iu
@@ -3047,7 +3057,10 @@ function showTitleDetails(item) {
     <div class="detail-lead">
       <h2 id="detail-title">${escapeHtml(item.title)}</h2>
       <figure class="detail-artwork" data-artwork="${escapeHtml(titleKey(item))}"><img class="cover-image" alt="${escapeHtml(item.title)}" loading="eager" decoding="async" /></figure>
-      <section class="detail-overview">${genresLine}<h3>${t("titleDescriptionLabel")}</h3><p>${escapeHtml(titleDescription)}</p>${availabilitySection}</section>
+      <section class="detail-overview">
+        <div class="detail-facts">${genresLine}${availabilitySection}<p class="detail-age-inline"><strong>${escapeHtml(ageInlineValue)}</strong><span>${escapeHtml(ageInlineLabel)}</span></p></div>
+        <section class="detail-description"><h3>${t("titleDescriptionLabel")}</h3><p>${escapeHtml(titleDescription)}</p></section>
+      </section>
     </div>
     <div class="detail-age-row"><div class="detail-age${ageInfo.isEstimated ? " age-provisional" : ""}"><span>${ageInfo.officialRating ? t("officialRating") : ageInfo.age === null ? t("ageStatus") : t("suggestedAge")}</span><strong>${ageInfo.age === null ? t("research") : ageInfo.age === 0 ? t("allAges") : `${ageInfo.age}+`}</strong>${ageInfo.isEstimated ? `<small class="age-estimation-note">${currentLanguage === "el" ? "Εκτίμηση Little Lens" : "It is Little Lens' estimation"}</small>` : ageInfo.officialRating ? `<small class="age-estimation-note">${escapeHtml(ageInfo.officialRating.label)}</small>` : ""}</div><p>${ageNote}</p></div>
     <p class="detail-rating"><strong>${ageInfo.officialRating ? currentLanguage === "el" ? "Επίσημη αξιολόγηση Ελλάδας:" : "Greek official rating:" : currentLanguage === "el" ? "Κατάσταση ελληνικής αξιολόγησης:" : "Greek rating status:"}</strong> ${escapeHtml(ageInfo.officialRating?.label || getGreekRatingStatus(item))}${ratingSourceLink}${ageSourceLink}${otherMarketRating ? ` · ${otherMarketLabel}: ${escapeHtml(otherMarketRating)}` : ""}${item.type === "creator" ? currentLanguage === "el" ? " · Οι οδηγίες διαφέρουν ανά βίντεο." : " · Guidance varies by upload." : ""}</p>
