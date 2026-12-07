@@ -35,11 +35,14 @@ the same variable in the project's environment settings and redeploy. The key
 is used server-side and is not sent to browsers. Availability data is supplied
 by JustWatch through TMDB.
 
-Open `http://localhost:8080`. Account records and sessions are stored in
-`~/.local/share/littlelens/littlelens.sqlite3` (override with
-`LITTLELENS_DB_PATH`). Passwords are stored as salted scrypt hashes; the
-browser receives an HttpOnly session cookie, not a password or session token
-in local storage. The database is outside the static app's served directory.
+Open `http://localhost:8080`. Account IDs, sessions, reviews, and family
+profiles are stored in `~/.local/share/littlelens/littlelens.sqlite3`
+(override with `LITTLELENS_DB_PATH`). Sign-up credentials are stored in
+`~/.local/share/littlelens/users.json` (override with `LITTLELENS_USERS_FILE`);
+passwords are salted scrypt hashes, not plaintext. The credentials file is
+outside the static app's served directory and is created with restricted
+permissions. The browser receives an HttpOnly session cookie, not a password
+or session token in local storage.
 Reviews and ratings are stored in that database, attributed to the account
 username, and visible to all signed-in users. Each account can update its own
 review for a title without replacing another user's review. Family profiles,
@@ -55,18 +58,24 @@ single-process app server, not a production reverse proxy.
 
 ## Deploying on Vercel
 
-The Vercel API routes use Neon/Postgres for persistent accounts, sessions,
-reviews, family profiles, and sign-in rate limits. Connect a Neon database to
+The Vercel API routes use Neon/Postgres for account IDs, sessions, reviews,
+family profiles, and sign-in rate limits. Connect a Neon database to
 the Vercel project and expose its connection string as `POSTGRES_URL` (or
 `DATABASE_URL`), then redeploy. The API creates its tables automatically.
-Without that database environment variable, account endpoints return a JSON
-service error and cannot persist accounts. Do not use the local SQLite
-database for a Vercel deployment: serverless filesystems are temporary and
-are not shared across instances.
+Credentials are stored separately in a JSON text file. Set
+`LITTLELENS_USERS_FILE` to choose its path; by default, Vercel uses
+`/tmp/littlelens-users.json`. Vercel's `/tmp` storage is temporary and is not
+shared across instances, so accounts created there can disappear after a
+restart or be unavailable to another instance. This file-backed mode is for
+demonstration only; use a persistent shared store if deployed accounts must
+survive restarts or work reliably across instances. Do not use the local
+SQLite database for a Vercel deployment: serverless filesystems are temporary
+and are not shared across instances.
 
-Local SQLite accounts are separate from the Vercel database. An account can
-only be used on Vercel if it was created in that database or was explicitly
-migrated into it.
+Local SQLite data and the credentials file are separate from Vercel's data.
+To use a local account on Vercel, migrate its credentials-file entry and
+matching Postgres user record together (and migrate its profile/reviews if
+those should carry over).
 
 ## Run tests
 

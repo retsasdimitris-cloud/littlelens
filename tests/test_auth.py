@@ -20,7 +20,10 @@ SPEC.loader.exec_module(server_module)
 class AuthenticationApiTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.environment = patch.dict(os.environ, {"LITTLELENS_DB_PATH": str(Path(self.temp_dir.name) / "accounts.sqlite3")})
+        self.environment = patch.dict(os.environ, {
+            "LITTLELENS_DB_PATH": str(Path(self.temp_dir.name) / "accounts.sqlite3"),
+            "LITTLELENS_USERS_FILE": str(Path(self.temp_dir.name) / "users.json"),
+        })
         self.environment.start()
         server_module.AUTH_ATTEMPTS.clear()
         server_module.initialize_database()
@@ -66,7 +69,11 @@ class AuthenticationApiTests(unittest.TestCase):
             user = connection.execute("SELECT username, email, password_salt, password_hash FROM users").fetchone()
         self.assertEqual(user["username"], "Parent.One")
         self.assertEqual(user["email"], "parent@example.com")
-        self.assertNotEqual(user["password_hash"], b"a-secure-family-passphrase")
+        self.assertEqual(user["password_hash"], bytes(server_module.PASSWORD_SCRYPT["dklen"]))
+        credentials_file = Path(os.environ["LITTLELENS_USERS_FILE"])
+        credentials = json.loads(credentials_file.read_text(encoding="utf-8"))
+        self.assertEqual(credentials["users"][0]["username"], "Parent.One")
+        self.assertNotIn("a-secure-family-passphrase", credentials_file.read_text(encoding="utf-8"))
         self.assertEqual(self.request("/api/session")[1]["username"], "Parent.One")
 
         status, _ = self.request("/api/logout", method="POST")
@@ -180,6 +187,31 @@ class AuthenticationApiTests(unittest.TestCase):
             "password": "not-the-right-password",
         })
         self.assertEqual(wrong_password_status, 401)
+
+    def test_existing_database_account_is_migrated_to_credentials_file_on_login(self):
+        salt = b"existing-user-salt"
+        with server_module.database_connection() as connection:
+            connection.execute(
+                """INSERT INTO users (username, email, password_salt, password_hash, created_at)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (
+                    "Legacy.Parent",
+                    "legacy@example.com",
+                    salt,
+                    server_module.hash_password("legacy-family-passphrase", salt),
+                    1,
+                ),
+            )
+
+        status, response = self.request("/api/login", {
+            "username": "Legacy.Parent",
+            "password": "legacy-family-passphrase",
+        })
+
+        self.assertEqual(status, 200)
+        self.assertEqual(response["username"], "Legacy.Parent")
+        credentials = json.loads(Path(os.environ["LITTLELENS_USERS_FILE"]).read_text(encoding="utf-8"))
+        self.assertEqual(credentials["users"][0]["email"], "legacy@example.com")
 
     def test_reviews_are_shared_between_accounts_and_scoped_to_the_author(self):
         self.request("/api/signup", {

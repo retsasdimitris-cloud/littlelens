@@ -3,3 +3,5 @@ __pycache__/
 /littlelens.sqlite3
 /littlelens.sqlite3-shm
 /littlelens.sqlite3-wal
+users.json
+users.json.lock

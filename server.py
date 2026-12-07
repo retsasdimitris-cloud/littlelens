@@ -13,6 +13,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from credential_store import (
+    PASSWORD_SCRYPT,
+    credentials_path,
+    find_user as find_stored_user,
+    hash_password,
+    new_user_record,
+    save_user as save_stored_user,
+)
 from streaming_availability import (
     AvailabilityConfigurationError,
     AvailabilityLookupError,
@@ -23,7 +31,6 @@ from streaming_availability import (
 ROOT = Path(__file__).resolve().parent
 SESSION_COOKIE = "littlelens_session"
 SESSION_MAX_AGE = 60 * 60 * 24 * 7
-PASSWORD_SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32, "maxmem": 64 * 1024 * 1024}
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{2,31}$")
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 AUTH_ATTEMPTS = {}
@@ -96,10 +103,6 @@ def initialize_database():
     database_path().chmod(0o600)
 
 
-def hash_password(password, salt):
-    return hashlib.scrypt(password.encode("utf-8"), salt=salt, **PASSWORD_SCRYPT)
-
-
 class AuthHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -125,8 +128,15 @@ class AuthHandler(SimpleHTTPRequestHandler):
             db_path.with_name(db_path.name + "-shm"),
             db_path.with_name(db_path.name + "-wal"),
         }
+        credentials_file = credentials_path()
+        protected_paths.update({
+            credentials_file,
+            credentials_file.with_suffix(credentials_file.suffix + ".lock"),
+        })
         if requested_path in protected_paths or (requested_path == db_path.parent and requested_path != ROOT):
             return str(ROOT / "__private_database__")
+        if requested_path.parent == credentials_file.parent and requested_path.name.startswith(f".{credentials_file.name}."):
+            return str(ROOT / "__private_credentials__")
         return str(requested_path)
 
     def send_json(self, status, payload, extra_headers=()):
@@ -415,17 +425,27 @@ class AuthHandler(SimpleHTTPRequestHandler):
             if len(password) < 12 or len(password) > 256:
                 self.send_json(400, {"error": "Password must be between 12 and 256 characters."})
                 return
-            salt = secrets.token_bytes(16)
-            password_hash = hash_password(password, salt)
             try:
                 with database_connection() as connection:
                     cursor = connection.execute(
                         "INSERT INTO users (username, email, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-                        (username, email, salt, password_hash, int(time.time())),
+                        (username, email, bytes(16), bytes(PASSWORD_SCRYPT["dklen"]), int(time.time())),
                     )
                     user_id = cursor.lastrowid
             except sqlite3.IntegrityError:
                 self.send_json(409, {"error": "That username or email is already registered."})
+                return
+            try:
+                save_stored_user(new_user_record(user_id, username, email, password))
+            except FileExistsError:
+                with database_connection() as connection:
+                    connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+                self.send_json(409, {"error": "That username or email is already registered."})
+                return
+            except (OSError, ValueError):
+                with database_connection() as connection:
+                    connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+                self.send_json(503, {"error": "The account service is temporarily unavailable."})
                 return
             self.send_json(201, {"authenticated": True, "username": username}, [("Set-Cookie", self.make_session(user_id))])
             return
@@ -435,15 +455,46 @@ class AuthHandler(SimpleHTTPRequestHandler):
         if len(username) > 254 or len(password) > 256:
             self.send_json(400, {"error": "Invalid username or password."})
             return
+        try:
+            stored_user = find_stored_user(username)
+        except (OSError, ValueError):
+            self.send_json(503, {"error": "The account service is temporarily unavailable."})
+            return
+        if stored_user:
+            salt = bytes.fromhex(stored_user["salt"])
+            expected_hash = bytes.fromhex(stored_user["password_hash"])
+        else:
+            with database_connection() as connection:
+                legacy_user = connection.execute(
+                    """SELECT id, username, email, password_salt, password_hash
+                       FROM users WHERE username = ? COLLATE NOCASE""",
+                    (username,),
+                ).fetchone()
+            salt = bytes(legacy_user["password_salt"]) if legacy_user else bytes(16)
+            expected_hash = bytes(legacy_user["password_hash"]) if legacy_user else bytes(PASSWORD_SCRYPT["dklen"])
+        password_matches = hmac.compare_digest(hash_password(password, salt), expected_hash)
+        if not password_matches:
+            self.send_json(401, {"error": "Username or password is incorrect."})
+            return
+        if not stored_user and legacy_user:
+            stored_user = {
+                "id": legacy_user["id"],
+                "username": legacy_user["username"],
+                "email": legacy_user["email"],
+                "salt": salt.hex(),
+                "password_hash": expected_hash.hex(),
+            }
+            try:
+                save_stored_user(stored_user)
+            except (FileExistsError, OSError, ValueError):
+                self.send_json(503, {"error": "The account service is temporarily unavailable."})
+                return
         with database_connection() as connection:
             user = connection.execute(
-                "SELECT id, username, password_salt, password_hash FROM users WHERE username = ? COLLATE NOCASE",
-                (username,),
+                "SELECT id, username FROM users WHERE id = ? AND username = ? COLLATE NOCASE",
+                (stored_user["id"], stored_user["username"]),
             ).fetchone()
-        salt = user["password_salt"] if user else bytes(16)
-        expected_hash = user["password_hash"] if user else bytes(PASSWORD_SCRYPT["dklen"])
-        password_matches = hmac.compare_digest(hash_password(password, salt), expected_hash)
-        if not user or not password_matches:
+        if not user:
             self.send_json(401, {"error": "Username or password is incorrect."})
             return
         self.send_json(200, {"authenticated": True, "username": user["username"]}, [("Set-Cookie", self.make_session(user["id"]))])
