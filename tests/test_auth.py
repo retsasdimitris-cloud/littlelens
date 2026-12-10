@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("littlelens_server", ROOT / "server.py")
+SPEC = importlib.util.spec_from_file_location("littlelens_server", ROOT / "local_server.py")
 server_module = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(server_module)
 

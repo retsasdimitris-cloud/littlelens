@@ -26,7 +26,7 @@ checking a title yourself.
 The app and its account API use only the Python standard library:
 
 ```sh
-python3 server.py
+python3 local_server.py
 ```
 
 For US streaming availability on film and series pages, set the
@@ -59,6 +59,10 @@ with restricted file permissions. The included server is a lightweight
 single-process app server, not a production reverse proxy.
 
 ## Deploying on Vercel
+
+The local app is `local_server.py`, not `server.py`. Vercel treats `server.py`
+as a single Python application entrypoint, which skips the file-based routes
+in `api/`. Those routes are what the deployed site uses.
 
 The Vercel API routes use Neon/Postgres for accounts, sessions, reviews,
 family profiles, and sign-in rate limits. Connect a Neon database to
