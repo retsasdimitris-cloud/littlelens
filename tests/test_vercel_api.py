@@ -1,3 +1,4 @@
+import io
 import json
 import importlib
 import threading
@@ -7,6 +8,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import MagicMock, patch
 
+import app as vercel_app
 import auth_backend
 
 
@@ -33,6 +35,46 @@ class VercelApiTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=2)
+
+    def test_vercel_app_reports_missing_account_storage(self):
+        environ = {
+            "REQUEST_METHOD": "GET",
+            "PATH_INFO": "/api/session",
+            "QUERY_STRING": "",
+            "wsgi.input": io.BytesIO(),
+        }
+        with patch.dict("os.environ", {}, clear=False):
+            import os
+            os.environ.pop("POSTGRES_URL", None)
+            os.environ.pop("DATABASE_URL", None)
+            status, payload = self.wsgi(environ)
+        self.assertEqual(status, "503 Service Unavailable")
+        self.assertIn("POSTGRES_URL", payload["error"])
+
+    def test_vercel_app_serves_the_sign_in_page(self):
+        status, body, headers = self.wsgi_raw({
+            "REQUEST_METHOD": "GET",
+            "PATH_INFO": "/",
+            "QUERY_STRING": "",
+            "wsgi.input": io.BytesIO(),
+        })
+        self.assertEqual(status, "200 OK")
+        self.assertIn("text/html", headers["Content-Type"])
+        self.assertIn(b'id="auth-gate"', body)
+
+    def wsgi(self, environ):
+        status, body, _ = self.wsgi_raw(environ)
+        return status, json.loads(body)
+
+    def wsgi_raw(self, environ):
+        captured = {}
+
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = dict(headers)
+
+        body = b"".join(vercel_app.app(environ, start_response))
+        return captured["status"], body, captured["headers"]
 
     def test_api_modules_export_vercel_handler_classes(self):
         for route in ("session", "signup", "login", "logout", "profile", "reviews", "review-summaries", "availability"):

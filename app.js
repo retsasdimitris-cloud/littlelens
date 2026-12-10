@@ -1334,8 +1334,13 @@ async function restoreAuthentication() {
   authLoading.querySelector(".visually-hidden").textContent = checkingMessage;
   try {
     const response = await fetch("/api/session", { credentials: "same-origin", cache: "no-store" });
-    if (!response.ok) throw new Error("Account service is unavailable.");
-    const session = await response.json();
+    let session;
+    try {
+      session = await response.json();
+    } catch {
+      throw new Error(t("authServerUnavailable"));
+    }
+    if (!response.ok) throw new Error(session.error || t("authServerUnavailable"));
     if (!session || typeof session !== "object" || Array.isArray(session) || typeof session.authenticated !== "boolean") {
       throw new Error("The account server returned an invalid session.");
     }

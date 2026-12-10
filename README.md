@@ -60,9 +60,9 @@ single-process app server, not a production reverse proxy.
 
 ## Deploying on Vercel
 
-The local app is `local_server.py`, not `server.py`. Vercel treats `server.py`
-as a single Python application entrypoint, which skips the file-based routes
-in `api/`. Those routes are what the deployed site uses.
+The local app is `local_server.py`. Vercel runs [app.py](app.py), which serves
+the site and the account API. Do not add a file named `server.py`: Vercel
+treats that name as the only entrypoint and then fails the build.
 
 The Vercel API routes use Neon/Postgres for accounts, sessions, reviews,
 family profiles, and sign-in rate limits. Connect a Neon database to

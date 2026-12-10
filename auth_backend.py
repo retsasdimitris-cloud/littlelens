@@ -73,7 +73,9 @@ DB_SCHEMA = (
 def connect_database():
     database_url = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL")
     if not database_url:
-        raise RuntimeError("Configure POSTGRES_URL or DATABASE_URL for the account API.")
+        raise AccountStorageError(
+            "Sign-in needs a database. In Vercel, connect a free Neon Postgres database so POSTGRES_URL is set, then redeploy."
+        )
     return psycopg.connect(database_url, row_factory=dict_row)
 
 
@@ -89,6 +91,10 @@ class ApiResponse(Exception):
         self.status = status
         self.payload = payload
         self.headers = headers
+
+
+class AccountStorageError(RuntimeError):
+    pass
 
 
 def respond(status, payload, headers=()):
@@ -487,6 +493,8 @@ def create_handler(route):
                 dispatch(self, route, method)
             except ApiResponse as response:
                 json_response(self, response.status, response.payload, response.headers)
+            except AccountStorageError as error:
+                json_response(self, 503, {"error": str(error)})
             except Exception:
                 logging.exception("Account API request failed for %s", route)
                 json_response(self, 500, {"error": "The account service is temporarily unavailable."})
