@@ -69,11 +69,13 @@ class AuthenticationApiTests(unittest.TestCase):
             user = connection.execute("SELECT username, email, password_salt, password_hash FROM users").fetchone()
         self.assertEqual(user["username"], "Parent.One")
         self.assertEqual(user["email"], "parent@example.com")
-        self.assertEqual(user["password_hash"], bytes(server_module.PASSWORD_SCRYPT["dklen"]))
-        credentials_file = Path(os.environ["LITTLELENS_USERS_FILE"])
-        credentials = json.loads(credentials_file.read_text(encoding="utf-8"))
-        self.assertEqual(credentials["users"][0]["username"], "Parent.One")
-        self.assertNotIn("a-secure-family-passphrase", credentials_file.read_text(encoding="utf-8"))
+        self.assertFalse(server_module.is_placeholder_credential(user["password_salt"], user["password_hash"]))
+        self.assertEqual(
+            user["password_hash"],
+            server_module.hash_password("a-secure-family-passphrase", user["password_salt"]),
+        )
+        self.assertNotIn("a-secure-family-passphrase", user["password_hash"].hex())
+        self.assertFalse(Path(os.environ["LITTLELENS_USERS_FILE"]).exists())
         self.assertEqual(self.request("/api/session")[1]["username"], "Parent.One")
 
         status, _ = self.request("/api/logout", method="POST")
@@ -188,7 +190,7 @@ class AuthenticationApiTests(unittest.TestCase):
         })
         self.assertEqual(wrong_password_status, 401)
 
-    def test_existing_database_account_is_migrated_to_credentials_file_on_login(self):
+    def test_existing_database_account_can_sign_in_again(self):
         salt = b"existing-user-salt"
         with server_module.database_connection() as connection:
             connection.execute(
@@ -210,8 +212,44 @@ class AuthenticationApiTests(unittest.TestCase):
 
         self.assertEqual(status, 200)
         self.assertEqual(response["username"], "Legacy.Parent")
-        credentials = json.loads(Path(os.environ["LITTLELENS_USERS_FILE"]).read_text(encoding="utf-8"))
-        self.assertEqual(credentials["users"][0]["email"], "legacy@example.com")
+        self.assertFalse(Path(os.environ["LITTLELENS_USERS_FILE"]).exists())
+
+    def test_placeholder_database_account_is_remembered_from_the_credentials_file(self):
+        from credential_store import new_user_record, save_user
+
+        save_user(new_user_record(9, "File.Parent", "file@example.com", "file-family-passphrase"))
+        with server_module.database_connection() as connection:
+            connection.execute(
+                """INSERT INTO users (id, username, email, password_salt, password_hash, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (
+                    9,
+                    "File.Parent",
+                    "file@example.com",
+                    server_module.placeholder_salt(),
+                    server_module.placeholder_hash(),
+                    1,
+                ),
+            )
+
+        status, response = self.request("/api/login", {
+            "username": "File.Parent",
+            "password": "file-family-passphrase",
+        })
+
+        self.assertEqual(status, 200)
+        self.assertEqual(response["username"], "File.Parent")
+        with server_module.database_connection() as connection:
+            user = connection.execute("SELECT password_salt, password_hash FROM users WHERE id = 9").fetchone()
+        self.assertFalse(server_module.is_placeholder_credential(user["password_salt"], user["password_hash"]))
+        self.request("/api/logout", method="POST")
+        Path(os.environ["LITTLELENS_USERS_FILE"]).unlink()
+        remembered_status, remembered = self.request("/api/login", {
+            "username": "File.Parent",
+            "password": "file-family-passphrase",
+        })
+        self.assertEqual(remembered_status, 200)
+        self.assertEqual(remembered["username"], "File.Parent")
 
     def test_reviews_are_shared_between_accounts_and_scoped_to_the_author(self):
         self.request("/api/signup", {

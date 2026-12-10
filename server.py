@@ -11,15 +11,16 @@ import time
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from credential_store import (
-    PASSWORD_SCRYPT,
     credentials_path,
     find_user as find_stored_user,
     hash_password,
-    new_user_record,
-    save_user as save_stored_user,
+    is_placeholder_credential,
+    new_password_material,
+    placeholder_hash,
+    placeholder_salt,
 )
 from streaming_availability import (
     AvailabilityConfigurationError,
@@ -71,8 +72,42 @@ CREATE TABLE IF NOT EXISTS user_profiles (
 
 
 def database_path():
-    default_path = Path.home() / ".local" / "share" / "littlelens" / "littlelens.sqlite3"
-    return Path(os.environ.get("LITTLELENS_DB_PATH", default_path)).resolve()
+    configured_path = os.environ.get("LITTLELENS_DB_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    project_path = ROOT / "data" / "littlelens.sqlite3"
+    legacy_path = Path.home() / ".local" / "share" / "littlelens" / "littlelens.sqlite3"
+    if not project_path.exists() and legacy_path.exists():
+        return legacy_path.resolve()
+    return project_path.resolve()
+
+
+def is_private_static_path(url_path):
+    relative = unquote(urlsplit(url_path).path).lstrip("/")
+    if not relative:
+        return False
+    candidate = (ROOT / relative).resolve()
+    try:
+        candidate.relative_to(ROOT)
+    except ValueError:
+        return False
+    private_names = {"users.json", "users.json.lock", "littlelens.sqlite3", "littlelens.sqlite3-shm", "littlelens.sqlite3-wal"}
+    if candidate.name in private_names or candidate.suffix in {".sqlite3", ".sqlite", ".db"}:
+        return True
+    if candidate.name.endswith((".sqlite3-shm", ".sqlite3-wal")):
+        return True
+    private_roots = [(ROOT / "data").resolve()]
+    try:
+        private_roots.append(database_path().parent)
+    except OSError:
+        pass
+    for private_root in private_roots:
+        try:
+            candidate.relative_to(private_root)
+        except ValueError:
+            continue
+        return True
+    return False
 
 
 def connect_database():
@@ -132,8 +167,15 @@ class AuthHandler(SimpleHTTPRequestHandler):
         protected_paths.update({
             credentials_file,
             credentials_file.with_suffix(credentials_file.suffix + ".lock"),
+            (ROOT / "data").resolve(),
         })
         if requested_path in protected_paths or (requested_path == db_path.parent and requested_path != ROOT):
+            return str(ROOT / "__private_database__")
+        try:
+            requested_path.relative_to((ROOT / "data").resolve())
+        except ValueError:
+            pass
+        else:
             return str(ROOT / "__private_database__")
         if requested_path.parent == credentials_file.parent and requested_path.name.startswith(f".{credentials_file.name}."):
             return str(ROOT / "__private_credentials__")
@@ -225,6 +267,9 @@ class AuthHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if is_private_static_path(self.path):
+            self.send_error(404)
+            return
         if path == "/api/session":
             user = self.client_session()
             self.send_json(200, {"authenticated": bool(user), "username": user["username"] if user else None})
@@ -425,27 +470,16 @@ class AuthHandler(SimpleHTTPRequestHandler):
             if len(password) < 12 or len(password) > 256:
                 self.send_json(400, {"error": "Password must be between 12 and 256 characters."})
                 return
+            salt, password_hash = new_password_material(password)
             try:
                 with database_connection() as connection:
                     cursor = connection.execute(
                         "INSERT INTO users (username, email, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-                        (username, email, bytes(16), bytes(PASSWORD_SCRYPT["dklen"]), int(time.time())),
+                        (username, email, salt, password_hash, int(time.time())),
                     )
                     user_id = cursor.lastrowid
             except sqlite3.IntegrityError:
                 self.send_json(409, {"error": "That username or email is already registered."})
-                return
-            try:
-                save_stored_user(new_user_record(user_id, username, email, password))
-            except FileExistsError:
-                with database_connection() as connection:
-                    connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
-                self.send_json(409, {"error": "That username or email is already registered."})
-                return
-            except (OSError, ValueError):
-                with database_connection() as connection:
-                    connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
-                self.send_json(503, {"error": "The account service is temporarily unavailable."})
                 return
             self.send_json(201, {"authenticated": True, "username": username}, [("Set-Cookie", self.make_session(user_id))])
             return
@@ -455,45 +489,56 @@ class AuthHandler(SimpleHTTPRequestHandler):
         if len(username) > 254 or len(password) > 256:
             self.send_json(400, {"error": "Invalid username or password."})
             return
-        try:
-            stored_user = find_stored_user(username)
-        except (OSError, ValueError):
-            self.send_json(503, {"error": "The account service is temporarily unavailable."})
-            return
-        if stored_user:
-            salt = bytes.fromhex(stored_user["salt"])
-            expected_hash = bytes.fromhex(stored_user["password_hash"])
+        with database_connection() as connection:
+            user = connection.execute(
+                """SELECT id, username, email, password_salt, password_hash
+                   FROM users WHERE username = ? COLLATE NOCASE""",
+                (username,),
+            ).fetchone()
+        stored_user = None
+        if user and not is_placeholder_credential(user["password_salt"], user["password_hash"]):
+            salt = bytes(user["password_salt"])
+            expected_hash = bytes(user["password_hash"])
         else:
-            with database_connection() as connection:
-                legacy_user = connection.execute(
-                    """SELECT id, username, email, password_salt, password_hash
-                       FROM users WHERE username = ? COLLATE NOCASE""",
-                    (username,),
-                ).fetchone()
-            salt = bytes(legacy_user["password_salt"]) if legacy_user else bytes(16)
-            expected_hash = bytes(legacy_user["password_hash"]) if legacy_user else bytes(PASSWORD_SCRYPT["dklen"])
+            try:
+                stored_user = find_stored_user(username)
+            except (OSError, ValueError):
+                self.send_json(503, {"error": "The account service is temporarily unavailable."})
+                return
+            if stored_user:
+                salt = bytes.fromhex(stored_user["salt"])
+                expected_hash = bytes.fromhex(stored_user["password_hash"])
+            else:
+                salt = placeholder_salt()
+                expected_hash = placeholder_hash()
         password_matches = hmac.compare_digest(hash_password(password, salt), expected_hash)
         if not password_matches:
             self.send_json(401, {"error": "Username or password is incorrect."})
             return
-        if not stored_user and legacy_user:
-            stored_user = {
-                "id": legacy_user["id"],
-                "username": legacy_user["username"],
-                "email": legacy_user["email"],
-                "salt": salt.hex(),
-                "password_hash": expected_hash.hex(),
-            }
+        if stored_user and user and is_placeholder_credential(user["password_salt"], user["password_hash"]):
+            with database_connection() as connection:
+                connection.execute(
+                    "UPDATE users SET password_salt = ?, password_hash = ? WHERE id = ?",
+                    (salt, expected_hash, user["id"]),
+                )
+        elif stored_user and not user:
             try:
-                save_stored_user(stored_user)
-            except (FileExistsError, OSError, ValueError):
+                with database_connection() as connection:
+                    cursor = connection.execute(
+                        """INSERT INTO users (username, email, password_salt, password_hash, created_at)
+                           VALUES (?, ?, ?, ?, ?)""",
+                        (
+                            stored_user["username"],
+                            stored_user["email"],
+                            salt,
+                            expected_hash,
+                            int(time.time()),
+                        ),
+                    )
+                    user = {"id": cursor.lastrowid, "username": stored_user["username"]}
+            except sqlite3.IntegrityError:
                 self.send_json(503, {"error": "The account service is temporarily unavailable."})
                 return
-        with database_connection() as connection:
-            user = connection.execute(
-                "SELECT id, username FROM users WHERE id = ? AND username = ? COLLATE NOCASE",
-                (stored_user["id"], stored_user["username"]),
-            ).fetchone()
         if not user:
             self.send_json(401, {"error": "Username or password is incorrect."})
             return

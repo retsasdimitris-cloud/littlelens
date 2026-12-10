@@ -1,13 +1,10 @@
-import os
 import json
 import importlib
-import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import auth_backend
@@ -137,54 +134,67 @@ class VercelApiTests(unittest.TestCase):
         self.assertEqual(payload, {"error": "Request origin was rejected."})
         ensure_schema.assert_not_called()
 
-    def test_signup_and_login_use_the_text_credentials_file(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            credentials_path = Path(temp_dir) / "users.json"
-            connection = MagicMock()
-            cursor = MagicMock()
-            connection.__enter__.return_value = connection
-            connection.cursor.return_value.__enter__.return_value = cursor
-            cursor.fetchone.side_effect = [
-                {"id": 41},
-                {"id": 41, "username": "File.Parent"},
-            ]
-            signup_payload = {
-                "username": "File.Parent",
-                "email": "file@example.com",
-                "password": "a-secure-family-passphrase",
-            }
-            headers = {"Content-Type": "application/json"}
-            with (
-                patch.dict(os.environ, {"LITTLELENS_USERS_FILE": str(credentials_path)}),
-                patch("auth_backend.ensure_schema"),
-                patch("auth_backend.auth_rate_limited", return_value=False),
-                patch("auth_backend.connect_database", return_value=connection),
-            ):
-                signup_status, signup_response, _ = self.request(
-                    "signup",
-                    "/api/signup",
-                    method="POST",
-                    headers=headers,
-                    body=json.dumps(signup_payload).encode(),
-                )
-                login_status, login_response, _ = self.request(
-                    "login",
-                    "/api/login",
-                    method="POST",
-                    headers=headers,
-                    body=json.dumps({
-                        "username": "FILE.PARENT",
-                        "password": signup_payload["password"],
-                    }).encode(),
-                )
+    def test_signup_and_login_persist_hashed_passwords_in_the_database(self):
+        connection = MagicMock()
+        cursor = MagicMock()
+        connection.__enter__.return_value = connection
+        connection.cursor.return_value.__enter__.return_value = cursor
+        stored_user = {}
 
-            self.assertEqual(signup_status, 201)
-            self.assertEqual(signup_response, {"authenticated": True, "username": "File.Parent"})
-            self.assertEqual(login_status, 200)
-            self.assertEqual(login_response, {"authenticated": True, "username": "File.Parent"})
-            contents = credentials_path.read_text(encoding="utf-8")
-            self.assertNotIn(signup_payload["password"], contents)
-            self.assertEqual(credentials_path.stat().st_mode & 0o777, 0o600)
+        def execute(sql, params=None):
+            if "INSERT INTO users" in sql:
+                stored_user.update({
+                    "id": 41,
+                    "username": params[0],
+                    "email": params[1],
+                    "password_salt": params[2],
+                    "password_hash": params[3],
+                })
+
+        cursor.execute.side_effect = execute
+        cursor.fetchone.side_effect = lambda: dict(stored_user)
+        signup_payload = {
+            "username": "File.Parent",
+            "email": "file@example.com",
+            "password": "a-secure-family-passphrase",
+        }
+        headers = {"Content-Type": "application/json"}
+        with (
+            patch("auth_backend.ensure_schema"),
+            patch("auth_backend.auth_rate_limited", return_value=False),
+            patch("auth_backend.connect_database", return_value=connection),
+        ):
+            signup_status, signup_response, _ = self.request(
+                "signup",
+                "/api/signup",
+                method="POST",
+                headers=headers,
+                body=json.dumps(signup_payload).encode(),
+            )
+            login_status, login_response, _ = self.request(
+                "login",
+                "/api/login",
+                method="POST",
+                headers=headers,
+                body=json.dumps({
+                    "username": "FILE.PARENT",
+                    "password": signup_payload["password"],
+                }).encode(),
+            )
+
+        self.assertEqual(signup_status, 201)
+        self.assertEqual(signup_response, {"authenticated": True, "username": "File.Parent"})
+        self.assertEqual(login_status, 200)
+        self.assertEqual(login_response, {"authenticated": True, "username": "File.Parent"})
+        self.assertNotEqual(stored_user["password_hash"], signup_payload["password"].encode())
+        self.assertFalse(auth_backend.is_placeholder_credential(
+            stored_user["password_salt"],
+            stored_user["password_hash"],
+        ))
+        self.assertEqual(
+            stored_user["password_hash"],
+            auth_backend.hash_password(signup_payload["password"], stored_user["password_salt"]),
+        )
 
     @patch("auth_backend.client_session", return_value=None)
     @patch("auth_backend.ensure_schema")

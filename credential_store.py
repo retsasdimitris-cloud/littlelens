@@ -23,6 +23,23 @@ def hash_password(password, salt):
     return hashlib.scrypt(password.encode("utf-8"), salt=salt, **PASSWORD_SCRYPT)
 
 
+def placeholder_salt():
+    return bytes(16)
+
+
+def placeholder_hash():
+    return bytes(PASSWORD_SCRYPT["dklen"])
+
+
+def is_placeholder_credential(salt, password_hash):
+    return bytes(salt) == placeholder_salt() and bytes(password_hash) == placeholder_hash()
+
+
+def new_password_material(password):
+    salt = secrets.token_bytes(16)
+    return salt, hash_password(password, salt)
+
+
 def load_users(path):
     if not path.exists():
         return []

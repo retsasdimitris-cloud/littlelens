@@ -13,11 +13,12 @@ import psycopg
 from psycopg.rows import dict_row
 
 from credential_store import (
-    PASSWORD_SCRYPT,
     find_user as find_stored_user,
     hash_password,
-    new_user_record,
-    save_user as save_stored_user,
+    is_placeholder_credential,
+    new_password_material,
+    placeholder_hash,
+    placeholder_salt,
 )
 
 
@@ -323,29 +324,18 @@ def signup(handler):
         respond(400, {"error": "Enter a valid email address."})
     if len(password) < 12 or len(password) > 256:
         respond(400, {"error": "Password must be between 12 and 256 characters."})
+    salt, password_hash = new_password_material(password)
     try:
         with connect_database() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
                     """INSERT INTO users (username, email, password_salt, password_hash, created_at)
                        VALUES (%s, %s, %s, %s, %s) RETURNING id""",
-                    (username, email, bytes(16), bytes(PASSWORD_SCRYPT["dklen"]), int(time.time())),
+                    (username, email, salt, password_hash, int(time.time())),
                 )
                 user_id = cursor.fetchone()["id"]
     except psycopg.errors.UniqueViolation:
         respond(409, {"error": "That username or email is already registered."})
-    try:
-        save_stored_user(new_user_record(user_id, username, email, password))
-    except FileExistsError:
-        with connect_database() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute("DELETE FROM users WHERE id = %s", (user_id,))
-        respond(409, {"error": "That username or email is already registered."})
-    except (OSError, ValueError):
-        with connect_database() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute("DELETE FROM users WHERE id = %s", (user_id,))
-        respond(503, {"error": "The account service is temporarily unavailable."})
     respond(201, {"authenticated": True, "username": username}, [("Set-Cookie", make_session(user_id))])
 
 
@@ -357,46 +347,57 @@ def login(handler):
     password = str(payload.get("password", ""))
     if len(username) > 254 or len(password) > 256:
         respond(400, {"error": "Invalid username or password."})
-    try:
-        stored_user = find_stored_user(username)
-    except (OSError, ValueError):
-        respond(503, {"error": "The account service is temporarily unavailable."})
-    if stored_user:
-        salt = bytes.fromhex(stored_user["salt"])
-        expected_hash = bytes.fromhex(stored_user["password_hash"])
-    else:
-        with connect_database() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    """SELECT id, username, email, password_salt, password_hash
-                       FROM users WHERE lower(username) = lower(%s)""",
-                    (username,),
-                )
-                legacy_user = cursor.fetchone()
-        salt = bytes(legacy_user["password_salt"]) if legacy_user else bytes(16)
-        expected_hash = bytes(legacy_user["password_hash"]) if legacy_user else bytes(PASSWORD_SCRYPT["dklen"])
-    password_matches = secrets.compare_digest(hash_password(password, salt), expected_hash)
-    if not password_matches:
-        respond(401, {"error": "Username or password is incorrect."})
-    if not stored_user and legacy_user:
-        stored_user = {
-            "id": legacy_user["id"],
-            "username": legacy_user["username"],
-            "email": legacy_user["email"],
-            "salt": salt.hex(),
-            "password_hash": expected_hash.hex(),
-        }
-        try:
-            save_stored_user(stored_user)
-        except (FileExistsError, OSError, ValueError):
-            respond(503, {"error": "The account service is temporarily unavailable."})
     with connect_database() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT id, username FROM users WHERE id = %s AND lower(username) = lower(%s)",
-                (stored_user["id"], stored_user["username"]),
+                """SELECT id, username, email, password_salt, password_hash
+                   FROM users WHERE lower(username) = lower(%s)""",
+                (username,),
             )
             user = cursor.fetchone()
+    stored_user = None
+    if user and not is_placeholder_credential(user["password_salt"], user["password_hash"]):
+        salt = bytes(user["password_salt"])
+        expected_hash = bytes(user["password_hash"])
+    else:
+        try:
+            stored_user = find_stored_user(username)
+        except (OSError, ValueError):
+            respond(503, {"error": "The account service is temporarily unavailable."})
+        if stored_user:
+            salt = bytes.fromhex(stored_user["salt"])
+            expected_hash = bytes.fromhex(stored_user["password_hash"])
+        else:
+            salt = placeholder_salt()
+            expected_hash = placeholder_hash()
+    password_matches = secrets.compare_digest(hash_password(password, salt), expected_hash)
+    if not password_matches:
+        respond(401, {"error": "Username or password is incorrect."})
+    if stored_user and user and is_placeholder_credential(user["password_salt"], user["password_hash"]):
+        with connect_database() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE users SET password_salt = %s, password_hash = %s WHERE id = %s",
+                    (salt, expected_hash, user["id"]),
+                )
+    elif stored_user and not user:
+        try:
+            with connect_database() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        """INSERT INTO users (username, email, password_salt, password_hash, created_at)
+                           VALUES (%s, %s, %s, %s, %s) RETURNING id, username""",
+                        (
+                            stored_user["username"],
+                            stored_user["email"],
+                            salt,
+                            expected_hash,
+                            int(time.time()),
+                        ),
+                    )
+                    user = cursor.fetchone()
+        except psycopg.errors.UniqueViolation:
+            respond(503, {"error": "The account service is temporarily unavailable."})
     if not user:
         respond(401, {"error": "Username or password is incorrect."})
     respond(200, {"authenticated": True, "username": user["username"]}, [("Set-Cookie", make_session(user["id"]))])
