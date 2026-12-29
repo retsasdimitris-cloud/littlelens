@@ -85,3 +85,12 @@ and, if they should carry over, its profile and reviews.
 ```sh
 python3 -m unittest discover -s tests
 ```
+
+## Generate synthetic ratings
+
+Run `python3 generate_data.py` to create `synthetic_ratings.csv` with 10,000
+synthetic user-title ratings covering every title in the app catalog. The
+generator uses the catalog's current genre and learning options. Every profile
+has selected preferences in all three preference fields. Columns are
+pipe-delimited, and multiple preferences are separated by comma-space; the data
+is synthetic rather than collected from real families.
