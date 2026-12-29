@@ -664,6 +664,43 @@ Object.assign(greekTerms, {
   "Family": "Οικογένεια", "Books": "Βιβλία", "Film & TV": "Κινηματογράφος και τηλεόραση", "Comedy": "Κωμωδία", "Drama": "Δράμα", "Crime": "Έγκλημα", "Horror": "Τρόμος", "Thriller": "Θρίλερ", "Fantasy": "Φαντασία", "Action": "Δράση", "Adventure": "Περιπέτεια", "Strategy": "Στρατηγική", "RPG": "Παιχνίδια ρόλων", "Arcade": "Παιχνίδια arcade", "Simulation": "Προσομοίωση", "Sports": "Αθλητισμός", "Racing": "Αγώνες ταχύτητας", "Science": "Επιστήμη", "Learning": "Μάθηση", "Technology": "Τεχνολογία", "Art": "Τέχνη", "Music": "Μουσική", "Food": "Φαγητό", "Lifestyle": "Τρόπος ζωής", "Society": "Κοινωνία", "News": "Ειδήσεις", "Business": "Επιχειρήσεις", "Creators": "Δημιουργοί", "Travel": "Ταξίδια", "Gaming": "Βιντεοπαιχνίδια", "Nature": "Φύση", "Puzzle": "Γρίφος"
 });
 Object.assign(greekTerms, {
+  "Creativity & imagination": "Δημιουργικότητα και φαντασία",
+  "Critical thinking": "Κριτική σκέψη",
+  "Problem-solving": "Επίλυση προβλημάτων",
+  "Emotional intelligence": "Συναισθηματική νοημοσύνη",
+  "Social skills & empathy": "Κοινωνικές δεξιότητες και ενσυναίσθηση",
+  "Science & discovery": "Επιστήμη και ανακάλυψη",
+  "Language development": "Ανάπτυξη γλώσσας",
+  "Cultural awareness": "Επίγνωση πολιτισμού",
+  "Positive role models": "Θετικά πρότυπα",
+  "Independence & responsibility": "Ανεξαρτησία και υπευθυνότητα",
+  "Animated & Cartoon Violence": "Βία σε κινούμενα σχέδια",
+  "Fantasy & Supernatural Combat": "Φανταστική και υπερφυσική μάχη",
+  "Physical Violence & Combat": "Σωματική βία και μάχη",
+  "Horror & Scary Imagery": "Τρόμος και τρομακτικές εικόνες",
+  "Creepy Content": "Ανατριχιαστικό περιεχόμενο",
+  "Intense Peril & Danger": "Έντονος κίνδυνος",
+  "Mild Peril & Danger": "Ήπιος κίνδυνος",
+  "Family separation": "Οικογενειακός χωρισμός",
+  "Family pressure": "Οικογενειακή πίεση",
+  "Loss": "Απώλεια",
+  "Anxiety": "Άγχος",
+  "Difficult themes": "Δύσκολα θέματα",
+  "Bullying": "Εκφοβισμός",
+  "Competition": "Ανταγωνισμός",
+  "Sacrifice": "Θυσία",
+  "Survival Situations": "Καταστάσεις επιβίωσης",
+  "Animal & Wildlife Encounters": "Επαφές με ζώα και άγρια ζωή",
+  "Ocean & Underwater Danger": "Κίνδυνος στον ωκεανό και κάτω από το νερό",
+  "Physical stunts": "Σωματικά ακροβατικά",
+  "Mild language": "Ήπια γλώσσα",
+  "Online interactions": "Διαδικτυακές αλληλεπιδράσεις",
+  "Online chat": "Διαδικτυακή συνομιλία",
+  "Online play": "Διαδικτυακό παιχνίδι",
+  "Sponsored segments": "Χορηγούμενα τμήματα",
+  "Varies by upload": "Διαφέρει ανά βίντεο"
+});
+Object.assign(greekTerms, {
   "Violence & Combat": "Βία και μάχη",
   "Fear, Horror & Peril": "Φόβος, τρόμος και κίνδυνος",
   "Physical Violence & Combat": "Σωματική βία και μάχη",
@@ -3017,9 +3054,15 @@ function showTitleDetails(item) {
   const goodFitBlock = suppliedFitReason
     ? `<ul><li><span>${escapeHtml(suppliedFitReason)}</span></li></ul>`
     : `${positives.length ? `<ul>${themeList(positives)}</ul>` : ""}${fitReasonList}${positives.length || fitReasonList ? "" : `<p class="detail-empty">${getFallbackPositiveContent(item, titleDescription)}</p>`}`;
-  const parentCheckCopy = currentLanguage === "el"
-    ? "Ελέγξτε την τοπική ηλικιακή αξιολόγηση και δείτε το περιεχόμενο, λαμβάνοντας υπόψη την ηλικία και τις ευαισθησίες του παιδιού σας."
-    : "Check the local age rating and preview the content, considering your child's age and sensitivities.";
+  const learningDevelopment = Array.isArray(item.learningDevelopment) ? item.learningDevelopment : [];
+  const learningDevelopmentBlock = learningDevelopment.length
+    ? `<div class="detail-learning"><h4>${escapeHtml(t("learningDevelopment"))}</h4><ul>${learningDevelopment.map((skill) => `<li><span>${escapeHtml(localizeTerm(skill))}</span></li>`).join("")}</ul></div>`
+    : "";
+  const contentSensitivities = Array.isArray(item.contentSensitivities) ? item.contentSensitivities : [];
+  const contentSensitivityItems = contentSensitivities.length
+    ? contentSensitivities.map((sensitivity) => `<li><span>${escapeHtml(localizeTerm(sensitivity))}</span></li>`).join("")
+    : `<li><span>${currentLanguage === "el" ? "Καμία" : "None"}</span></li>`;
+  const contentSensitivitiesBlock = `<div class="detail-content-sensitivities"><h4>${escapeHtml(t("contentSensitivities"))}</h4><ul>${contentSensitivityItems}</ul></div>`;
   const fallbackConsideration = getFallbackConsideration(item, titleDescription);
   const sourceConcernLabels = {
     violence: currentLanguage === "el" ? "Βία και τρομακτικές σκηνές" : "Violence & scariness",
@@ -3052,10 +3095,10 @@ function showTitleDetails(item) {
     ? `${escapeHtml(item.considerationSourceName ? `Η ${item.considerationSourceName}` : "Η πηγή")} δεν εμφανίζει μη μηδενικές αξιολογήσεις στις κατηγορίες περιεχομένου που εξετάζει.`
     : `${escapeHtml(item.considerationSourceName || "The source")} reports no nonzero ratings in its tracked content categories.`;
   const considerationsBlock = considerationItems
-    ? `<ul>${considerationItems}</ul>${suppliedConsiderations.length ? "" : sourceLink}<p class="detail-empty">${parentCheckCopy}</p>`
+    ? `<ul>${considerationItems}</ul>${suppliedConsiderations.length ? "" : sourceLink}${contentSensitivitiesBlock}`
     : hasSourceContentRatings
-      ? `<p class="detail-empty">${noSourceConcernsCopy}</p>${sourceLink}<p class="detail-empty">${parentCheckCopy}</p>`
-      : `<p class="detail-empty">${escapeHtml(fallbackConsideration)}</p><p class="detail-empty">${parentCheckCopy}</p>`;
+      ? `<p class="detail-empty">${noSourceConcernsCopy}</p>${sourceLink}${contentSensitivitiesBlock}`
+      : `<p class="detail-empty">${escapeHtml(fallbackConsideration)}</p>${contentSensitivitiesBlock}`;
 
   document.querySelector("#detail-content").innerHTML = `
     <p class="eyebrow detail-kicker">${typeIcons[item.type]} &nbsp;${t("typeGuide", { type: typeNames[item.type].toUpperCase() })} <span>·</span> ${escapeHtml(item.maker)}</p>
@@ -3070,10 +3113,10 @@ function showTitleDetails(item) {
     <div class="detail-age-row"><div class="detail-age${ageInfo.isEstimated ? " age-provisional" : ""}"><span>${ageInfo.officialRating ? t("officialRating") : ageInfo.age === null ? t("ageStatus") : t("suggestedAge")}</span><strong>${ageInfo.age === null ? t("research") : ageInfo.age === 0 ? t("allAges") : `${ageInfo.age}+`}</strong>${ageInfo.isEstimated ? `<small class="age-estimation-note">${currentLanguage === "el" ? "Εκτίμηση Little Lens" : "It is Little Lens' estimation"}</small>` : ageInfo.officialRating ? `<small class="age-estimation-note">${escapeHtml(ageInfo.officialRating.label)}</small>` : ""}</div><p>${ageNote}</p></div>
     <p class="detail-rating"><strong>${ageInfo.officialRating ? currentLanguage === "el" ? "Επίσημη αξιολόγηση Ελλάδας:" : "Greek official rating:" : currentLanguage === "el" ? "Κατάσταση ελληνικής αξιολόγησης:" : "Greek rating status:"}</strong> ${escapeHtml(ageInfo.officialRating?.label || getGreekRatingStatus(item))}${ratingSourceLink}${ageSourceLink}${otherMarketRating ? ` · ${otherMarketLabel}: ${escapeHtml(otherMarketRating)}` : ""}${item.type === "creator" ? currentLanguage === "el" ? " · Οι οδηγίες διαφέρουν ανά βίντεο." : " · Guidance varies by upload." : ""}</p>
     <div class="detail-sections">
-      <section class="detail-section"><h3>${currentLanguage === "el" ? "Γιατί μπορεί να ταιριάζει" : "Why it might be a good fit"}</h3>${goodFitBlock}</section>
+      <section class="detail-section"><h3>${currentLanguage === "el" ? "Γιατί μπορεί να ταιριάζει" : "Why it might be a good fit"}</h3>${goodFitBlock}${learningDevelopmentBlock}</section>
       <section class="detail-section detail-consider"><h3>${t("titleConsider")}</h3>${considerationsBlock}</section>
     </div>
-    <p class="detail-footnote">${currentLanguage === "el" ? item.type === "creator" ? "Οι πληροφορίες για δημιουργούς είναι γενικές και δεν αποτελούν αξιολόγηση κάθε βίντεο. Τα θέματα, οι διαφημίσεις και ο τόνος διαφέρουν· δείτε το συγκεκριμένο βίντεο και ελέγξτε την αυτόματη αναπαραγωγή." : "Οι σημειώσεις συνοψίζουν συχνά θέματα και δεν αποτελούν ανάλυση κάθε σκηνής. Λάβετε υπόψη τις ευαισθησίες και την ωριμότητα του παιδιού σας." : item.type === "creator" ? "Creator guidance is a broad starting point, not a rating for every video. Topics, ads, and tone can change between uploads; preview the exact video and review autoplay recommendations." : "These notes summarize common themes; they aren't a scene-by-scene review. Your child's sensitivities and maturity matter too."}</p>
+    <p class="detail-footnote">${currentLanguage === "el" ? item.type === "creator" ? "Οι πληροφορίες για δημιουργούς είναι γενικές και δεν αποτελούν αξιολόγηση κάθε βίντεο. Τα θέματα, οι διαφημίσεις και ο τόνος διαφέρουν· δείτε το συγκεκριμένο βίντεο και ελέγξτε την αυτόματη αναπαραγωγή." : "Οι σημειώσεις συνοψίζουν συχνά θέματα και δεν αποτελούν ανάλυση κάθε σκηνής. Λάβετε υπόψη τις ευαισθησίες και την ωριμότητα του παιδιού σας." : item.type === "creator" ? "Creator guidance is a broad starting point, not a rating for every video. Topics, ads, and tone can change between uploads; preview the exact video and review autoplay recommendations." : "These notes summarize common themes; they aren't a scene-by-scene review. Your child's sensitivities and maturity matter too."} ${currentLanguage === "el" ? "Ελέγξτε την τοπική ηλικιακή αξιολόγηση και δείτε το περιεχόμενο, λαμβάνοντας υπόψη την ηλικία και τις ευαισθησίες του παιδιού σας." : "Check the local age rating and preview the content, considering your child's age and sensitivities."}</p>
     ${renderReviews(item)}`;
   applyTranslations(document.querySelector("#detail-content"));
   if (["movie", "series"].includes(item.type)) void loadStreamingAvailability(item);
