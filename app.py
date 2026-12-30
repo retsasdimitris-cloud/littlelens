@@ -10,6 +10,7 @@ ACCOUNT_ROUTES = {
     "profile": {"GET", "PUT"},
     "reviews": {"GET", "POST"},
     "review-summaries": {"GET"},
+    "recommendations": {"GET"},
     "login": {"POST"},
     "signup": {"POST"},
     "logout": {"POST"},

@@ -20,6 +20,7 @@ from credential_store import (
     placeholder_hash,
     placeholder_salt,
 )
+import recommender
 
 
 SESSION_COOKIE = "littlelens_session"
@@ -219,6 +220,42 @@ def get_profile(handler):
             cursor.execute("SELECT data FROM user_profiles WHERE user_id = %s", (user["id"],))
             row = cursor.fetchone()
     respond(200, {"profile": row["data"] if row else None})
+
+
+def get_recommendations(handler):
+    user = client_session(handler)
+    if not user:
+        respond(401, {"error": "Please sign in to view recommendations."})
+    try:
+        active_profile_id = parse_qs(urlsplit(handler.path).query).get(
+            "profile_id", [None]
+        )[0]
+        with connect_database() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT data FROM user_profiles WHERE user_id = %s",
+                    (user["id"],),
+                )
+                profile_row = cursor.fetchone()
+                cursor.execute(
+                    "SELECT title, score FROM reviews WHERE user_id = %s",
+                    (user["id"],),
+                )
+                rating_rows = cursor.fetchall()
+        profile_data = profile_row["data"] if profile_row else None
+        ratings = {row["title"]: row["score"] for row in rating_rows}
+        recommendations = recommender.get_profile_recommendations(
+            profile_data,
+            ratings,
+            top_n=5,
+            active_profile_id=active_profile_id,
+        )
+    except recommender.RecommendationProfileError as error:
+        respond(409, {"error": str(error)})
+    except Exception:
+        logging.exception("Recommendations endpoint failed")
+        respond(500, {"error": "Recommendations could not be loaded."})
+    respond(200, {"recommendations": recommendations})
 
 
 def save_profile(handler):
@@ -458,7 +495,9 @@ def dispatch(handler, route, method):
         respond(404, {"error": "Not found."})
     if method == "PUT" and route != "profile":
         respond(404, {"error": "Not found."})
-    if method == "GET" and route not in {"session", "profile", "reviews", "review-summaries"}:
+    if method == "GET" and route not in {
+        "session", "profile", "reviews", "review-summaries", "recommendations"
+    }:
         respond(404, {"error": "Not found."})
     if method in {"POST", "PUT"} and not request_is_same_origin(handler):
         respond(403, {"error": "Request origin was rejected."})
@@ -469,6 +508,7 @@ def dispatch(handler, route, method):
             "profile": get_profile,
             "reviews": get_reviews,
             "review-summaries": get_review_summaries,
+            "recommendations": get_recommendations,
         }[route](handler)
     elif method == "PUT":
         save_profile(handler)

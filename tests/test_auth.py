@@ -323,6 +323,8 @@ class AuthenticationApiTests(unittest.TestCase):
         self.assertEqual(status, 401)
         status, _ = self.request("/api/review-summaries", client=unauthenticated)
         self.assertEqual(status, 401)
+        status, _ = self.request("/api/recommendations", client=unauthenticated)
+        self.assertEqual(status, 401)
         status, _ = self.request("/api/reviews", {
             "titleKey": "movie:Finding Nemo",
             "title": "Finding Nemo",
@@ -345,6 +347,91 @@ class AuthenticationApiTests(unittest.TestCase):
             "comment": "Invalid score.",
         }, method="POST")
         self.assertEqual(status, 400)
+
+    def test_recommendations_use_active_child_and_saved_ratings(self):
+        self.request("/api/signup", {
+            "username": "Recommend.Parent",
+            "email": "recommend@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        profile = {
+            "parentAccount": {"name": "Recommend.Parent", "avatar": "🦉"},
+            "profiles": [
+                {
+                    "id": "child-1",
+                    "name": "Alex",
+                    "age": 5,
+                    "genres": ["Action"],
+                    "avoid": ["Horror & Scary Imagery"],
+                    "learning": ["Critical thinking"],
+                },
+                {
+                    "id": "child-2",
+                    "name": "Sam",
+                    "age": 12,
+                    "genres": ["Comedy"],
+                    "avoid": [],
+                    "learning": [],
+                },
+            ],
+            "activeProfile": "child-1",
+            "profileSetupComplete": True,
+        }
+        self.assertEqual(self.request("/api/profile", profile, method="PUT")[0], 200)
+        self.assertEqual(self.request("/api/reviews", {
+            "titleKey": "movie:Finding Nemo",
+            "title": "Finding Nemo",
+            "score": 4,
+            "fit": "Good fit",
+            "comment": "Enjoyed this together.",
+        }, method="POST")[0], 200)
+
+        expected = [{"title": "Next title", "predicted_rating": 4.5}]
+        with patch("recommender.load_catalog", return_value=[]), patch(
+            "recommender.get_recommendations", return_value=expected
+        ) as model, patch.object(
+            server_module,
+            "get_profile_recommendations",
+            wraps=server_module.get_profile_recommendations,
+        ) as profile_model:
+            status, response = self.request(
+                "/api/recommendations?profile_id=child-1"
+            )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(response, {"recommendations": expected})
+        self.assertEqual(model.call_args.args[0], {
+            "age": 5,
+            "genres": ["Action"],
+            "learning_and_development": ["Critical thinking"],
+            "content_sensitivities": ["Horror & Scary Imagery"],
+        })
+        self.assertEqual(model.call_args.args[1], {"Finding Nemo": 4})
+        self.assertEqual(model.call_args.kwargs["top_n"], 5)
+        self.assertEqual(
+            profile_model.call_args.kwargs["active_profile_id"],
+            "child-1",
+        )
+
+    def test_recommendations_log_internal_errors_and_return_json_500(self):
+        self.request("/api/signup", {
+            "username": "Recommend.Error",
+            "email": "recommend-error@example.com",
+            "password": "a-secure-family-passphrase",
+        })
+        with patch.object(
+            server_module,
+            "get_profile_recommendations",
+            side_effect=RuntimeError("model failure"),
+        ), self.assertLogs(level="ERROR") as captured:
+            status, payload = self.request("/api/recommendations")
+
+        self.assertEqual(status, 500)
+        self.assertEqual(
+            payload,
+            {"error": "Recommendations could not be loaded."},
+        )
+        self.assertIn("Traceback (most recent call last)", "\n".join(captured.output))
 
 
 if __name__ == "__main__":

@@ -94,3 +94,15 @@ generator uses the catalog's current genre and learning options. Every profile
 has selected preferences in all three preference fields. Columns are
 pipe-delimited, and multiple preferences are separated by comma-space; the data
 is synthetic rather than collected from real families.
+
+## Get recommendations
+
+Import `get_recommendations` from `recommender.py` and pass a child profile
+containing `age`, `genres`, `content_sensitivities`, and
+`learning_and_development`, plus a mapping of already-rated titles to 1–5 star
+ratings. It returns up to five unrated titles, enforcing age limits and
+excluding avoided sensitivity tags whenever five eligible titles are
+available. The recommender uses `synthetic_ratings.csv` as its neighbor pool.
+The signed-in app loads these recommendations from `/api/recommendations` on
+the Discover page; local SQLite and Vercel Postgres both use the account's
+selected child profile and saved star ratings.

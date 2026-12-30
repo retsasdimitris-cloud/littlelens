@@ -48,8 +48,15 @@ class VercelApiTests(unittest.TestCase):
             os.environ.pop("POSTGRES_URL", None)
             os.environ.pop("DATABASE_URL", None)
             status, payload = self.wsgi(environ)
+            recommendation_status, recommendation_payload = self.wsgi({
+                **environ,
+                "PATH_INFO": "/api/recommendations",
+                "QUERY_STRING": "profile_id=child-1",
+            })
         self.assertEqual(status, "503 Service Unavailable")
         self.assertIn("POSTGRES_URL", payload["error"])
+        self.assertEqual(recommendation_status, "503 Service Unavailable")
+        self.assertIn("POSTGRES_URL", recommendation_payload["error"])
 
     def test_vercel_app_serves_the_sign_in_page(self):
         status, body, headers = self.wsgi_raw({
@@ -77,7 +84,7 @@ class VercelApiTests(unittest.TestCase):
         return captured["status"], body, captured["headers"]
 
     def test_api_modules_export_vercel_handler_classes(self):
-        for route in ("session", "signup", "login", "logout", "profile", "reviews", "review-summaries", "availability"):
+        for route in ("session", "signup", "login", "logout", "profile", "reviews", "review-summaries", "recommendations", "availability"):
             with self.subTest(route=route):
                 module = importlib.import_module(f"api.{route}")
                 self.assertTrue(issubclass(module.handler, BaseHTTPRequestHandler))
@@ -279,6 +286,73 @@ class VercelApiTests(unittest.TestCase):
         ensure_schema.assert_called_once()
         client_session.assert_called_once()
         cursor.execute.assert_called_once()
+
+    def test_recommendations_route_loads_account_profile_and_ratings(self):
+        profile = {
+            "profiles": [{"id": "child-1", "age": 8, "genres": ["Action"]}],
+            "activeProfile": "child-1",
+            "profileSetupComplete": True,
+        }
+        connection = MagicMock()
+        cursor = MagicMock()
+        cursor.fetchone.return_value = {"data": profile}
+        cursor.fetchall.return_value = [{"title": "Finding Nemo", "score": 4}]
+        connection.cursor.return_value.__enter__.return_value = cursor
+        recommendation_items = [{"title": "Toy Story"}]
+
+        with (
+            patch("auth_backend.ensure_schema") as ensure_schema,
+            patch("auth_backend.client_session", return_value={"id": 7}) as client_session,
+            patch("auth_backend.connect_database") as connect_database,
+            patch(
+                "auth_backend.recommender.get_profile_recommendations",
+                return_value=recommendation_items,
+            ) as model,
+        ):
+            connect_database.return_value.__enter__.return_value = connection
+            status, payload, _ = self.request(
+                "recommendations", "/api/recommendations?profile_id=child-1"
+            )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"recommendations": recommendation_items})
+        model.assert_called_once_with(
+            profile,
+            {"Finding Nemo": 4},
+            top_n=5,
+            active_profile_id="child-1",
+        )
+        self.assertEqual(cursor.execute.call_count, 2)
+        ensure_schema.assert_called_once()
+        client_session.assert_called_once()
+        self.assertEqual(vercel_app.ACCOUNT_ROUTES["recommendations"], {"GET"})
+
+    def test_recommendations_route_logs_internal_errors_and_returns_json_500(self):
+        connection = MagicMock()
+        cursor = MagicMock()
+        cursor.fetchone.return_value = {"data": None}
+        cursor.fetchall.return_value = []
+        connection.cursor.return_value.__enter__.return_value = cursor
+
+        with (
+            patch("auth_backend.ensure_schema"),
+            patch("auth_backend.client_session", return_value={"id": 7}),
+            patch("auth_backend.connect_database") as connect_database,
+            patch(
+                "auth_backend.recommender.get_profile_recommendations",
+                side_effect=RuntimeError("model failure"),
+            ),
+        ):
+            connect_database.return_value.__enter__.return_value = connection
+            status, payload, _ = self.request(
+                "recommendations", "/api/recommendations"
+            )
+
+        self.assertEqual(status, 500)
+        self.assertEqual(
+            payload,
+            {"error": "Recommendations could not be loaded."},
+        )
 
 
 if __name__ == "__main__":

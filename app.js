@@ -1144,6 +1144,15 @@ const titleReviewErrors = new Map();
 let titleReviewCacheGeneration = 0;
 let titleReviewSummaryState = "idle";
 let titleReviewSummaryError = "";
+let recommendationItems = [];
+let recommendationLoadState = "idle";
+let recommendationLoadError = "";
+let recommendationRequestGeneration = 0;
+let resolveTitleCatalogReady;
+let titleCatalogLoadFailed = false;
+const titleCatalogReady = new Promise((resolve) => {
+  resolveTitleCatalogReady = resolve;
+});
 
 function getParentName() {
   return authenticatedUser?.username || String(parentAccount?.name || "").trim() || defaultParentAccount.name;
@@ -1343,6 +1352,7 @@ async function postAuthRequest(path, payload) {
 
 async function enterAuthenticatedApp(user) {
   if (!user || typeof user.username !== "string") throw new Error("The account server returned an invalid session.");
+  invalidateRecommendations();
   if (authenticatedUser?.username !== user.username) clearTitleReviewCache();
   if (activeAccountStoragePrefix !== getAccountStoragePrefix(user.username)) {
     activateAccount(user.username);
@@ -1488,6 +1498,7 @@ function persistProfiles() {
   writeAccountData("profiles", profiles);
   writeAccountData("activeProfile", activeProfileId);
   scheduleAccountProfileSync();
+  invalidateRecommendations();
 }
 
 function itemSearchText(item) {
@@ -1620,69 +1631,124 @@ function recommendationScore(item) {
   return score;
 }
 
-function getLikedRecommendations() {
-  const profile = getActiveProfile();
-  const savedTitleKeys = getSavedTitles(profile);
-  const likedTitles = titles.filter((item) => savedTitleKeys.has(titleKey(item)));
-  if (!likedTitles.length) return [];
-
-  const savedSignals = likedTitles.map((item) => ({
-    tags: new Set(item.tags || []),
-    genres: new Set((item.genres || "").split(",").map((genre) => genre.trim().toLowerCase()).filter(Boolean)),
-  }));
-  return titles
-    .filter((item) => {
-      const age = getAgeInfo(item).age;
-      return !savedTitleKeys.has(titleKey(item))
-        && (age === null || age <= getAgeLimit())
-        && !(item.tags || []).some((tag) => expandAvoidPreferences(profile.avoid).has(tag))
-        && ((item.tags || []).length > 0 || item.genres);
-    })
-    .map((item) => {
-      const tags = new Set(item.tags || []);
-      const genres = new Set((item.genres || "").split(",").map((genre) => genre.trim().toLowerCase()).filter(Boolean));
-      let sharedTagCount = 0;
-      let sharedGenreCount = 0;
-      let relatedSavedCount = 0;
-      savedSignals.forEach((saved) => {
-        const sharedTags = [...tags].filter((tag) => saved.tags.has(tag)).length;
-        const sharedGenres = [...genres].filter((genre) => saved.genres.has(genre)).length;
-        sharedTagCount += sharedTags;
-        sharedGenreCount += sharedGenres;
-        if (sharedTags || sharedGenres) relatedSavedCount += 1;
-      });
-      return { item, relatedSavedCount, sharedTagCount, sharedGenreCount };
-    })
-    .filter(({ sharedTagCount, sharedGenreCount }) => sharedTagCount || sharedGenreCount)
-    .sort((first, second) => second.relatedSavedCount - first.relatedSavedCount
-      || second.sharedTagCount - first.sharedTagCount
-      || second.sharedGenreCount - first.sharedGenreCount
-      || recommendationScore(second.item) - recommendationScore(first.item))
-    .map(({ item }) => item);
-}
-
 function renderRecommendedSection() {
-  const recommendations = getLikedRecommendations();
   const title = currentLanguage === "el" ? "Προτεινόμενα για εσάς" : "Recommended for you";
-  if (!recommendations.length) {
-    const emptyMessage = currentLanguage === "el"
-      ? "Αποθηκεύστε τίτλους που σας αρέσουν για να δείτε παρόμοιες προτάσεις."
-      : "Save titles you like to see similar picks here.";
-    return `<section class="recommendations-section" aria-labelledby="recommendations-title"><div class="recommendations-heading"><h2 id="recommendations-title">${title}</h2></div><p class="recommendations-empty">${emptyMessage}</p></section>`;
+  const emptyMessage = recommendationLoadState === "loading"
+    ? currentLanguage === "el" ? "Φορτώνονται οι προτάσεις σας…" : "Loading your recommendations…"
+    : recommendationLoadState === "error"
+      ? recommendationLoadError
+      : currentLanguage === "el"
+        ? "Δεν υπάρχουν αρκετοί τίτλοι για προτάσεις αυτήν τη στιγμή."
+        : "There are no unrated eligible titles to recommend right now.";
+  const sectionHeading = `<div class="recommendations-heading"><h2 id="recommendations-title">${title}</h2>`;
+  if (recommendationLoadState !== "ready" || !recommendationItems.length) {
+    const retryButton = recommendationLoadState === "error"
+      ? `<button type="button" data-recommend-retry>${currentLanguage === "el" ? "Δοκιμάστε ξανά" : "Try again"}</button>`
+      : "";
+    return `<section class="recommendations-section" aria-labelledby="recommendations-title">${sectionHeading}</div><p class="recommendations-empty" role="status" aria-live="polite">${escapeHtml(emptyMessage)} ${retryButton}</p></section>`;
   }
 
   return `<section class="recommendations-section" aria-labelledby="recommendations-title">
-    <div class="recommendations-heading"><h2 id="recommendations-title">${title}</h2>
+    ${sectionHeading}
       <div class="recommendation-controls">
         <button type="button" class="recommendation-arrow" data-recommend-scroll="-1" aria-label="${currentLanguage === "el" ? "Κύλιση προτάσεων αριστερά" : "Scroll recommendations left"}" title="${currentLanguage === "el" ? "Αριστερά" : "Scroll left"}">←</button>
         <button type="button" class="recommendation-arrow" data-recommend-scroll="1" aria-label="${currentLanguage === "el" ? "Κύλιση προτάσεων δεξιά" : "Scroll recommendations right"}" title="${currentLanguage === "el" ? "Δεξιά" : "Scroll right"}">→</button>
       </div>
     </div>
     <div class="recommendation-viewport" id="recommendation-viewport" tabindex="0" aria-label="${currentLanguage === "el" ? "Προτεινόμενοι τίτλοι" : "Recommended titles"}">
-      <div class="recommendation-grid">${recommendations.map(cardTemplate).join("")}</div>
+      <div class="recommendation-grid">${recommendationItems.map(cardTemplate).join("")}</div>
     </div>
   </section>`;
 }
+
+function invalidateRecommendations() {
+  recommendationRequestGeneration += 1;
+  recommendationItems = [];
+  recommendationLoadState = "idle";
+  recommendationLoadError = "";
+}
+
+async function refreshRecommendations() {
+  const generation = ++recommendationRequestGeneration;
+  recommendationLoadState = "loading";
+  recommendationLoadError = "";
+  const showRecommendations = state.view === "discover" && !state.query.trim();
+  if (showRecommendations) {
+    recommendationsContainer.innerHTML = renderRecommendedSection();
+  }
+
+  try {
+    await flushAccountProfileSync();
+    const response = await fetch(
+      `/api/recommendations?profile_id=${encodeURIComponent(activeProfileId)}`,
+      {
+        credentials: "same-origin",
+        cache: "no-store",
+      },
+    );
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(currentLanguage === "el"
+        ? "Δεν ήταν δυνατή η φόρτωση των προτάσεων."
+        : "Recommendations could not be loaded.");
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error(currentLanguage === "el"
+        ? "Δεν ήταν δυνατή η φόρτωση των προτάσεων."
+        : "Recommendations could not be loaded.");
+    }
+    if (!response.ok) throw new Error(data.error || (currentLanguage === "el"
+      ? "Δεν ήταν δυνατή η φόρτωση των προτάσεων."
+      : "Recommendations could not be loaded."));
+    if (!Array.isArray(data.recommendations)) {
+      throw new Error(currentLanguage === "el"
+        ? "Δεν ήταν δυνατή η φόρτωση των προτάσεων."
+        : "Recommendations could not be loaded.");
+    }
+    await titleCatalogReady;
+    if (titleCatalogLoadFailed) {
+      throw new Error(currentLanguage === "el"
+        ? "Δεν ήταν δυνατή η φόρτωση του καταλόγου."
+        : "The title catalog could not be loaded.");
+    }
+    const catalogByTitle = new Map();
+    titles.forEach((item) => {
+      if (!catalogByTitle.has(item.title.toLowerCase())) {
+        catalogByTitle.set(item.title.toLowerCase(), item);
+      }
+    });
+    recommendationItems = data.recommendations.map((recommendation) => {
+      const item = catalogByTitle.get(String(recommendation.title || "").toLowerCase());
+      if (!item) throw new Error(currentLanguage === "el"
+        ? "Δεν ήταν δυνατή η εμφάνιση των προτεινόμενων τίτλων."
+        : "Recommended titles could not be displayed.");
+      return {
+        ...item,
+        ...(Number.isInteger(recommendation.min_age) ? { age: recommendation.min_age } : {}),
+      };
+    });
+    recommendationLoadState = "ready";
+  } catch (error) {
+    if (generation !== recommendationRequestGeneration) return;
+    recommendationLoadError = error.message || (currentLanguage === "el"
+      ? "Δεν ήταν δυνατή η φόρτωση των προτάσεων."
+      : "Recommendations could not be loaded.");
+    recommendationLoadState = "error";
+  }
+  if (generation !== recommendationRequestGeneration) return;
+  if (state.view === "discover" && !state.query.trim()) {
+    recommendationsContainer.innerHTML = renderRecommendedSection();
+    setupRecommendationScroll();
+  }
+}
+
+recommendationsContainer.addEventListener("click", (event) => {
+  if (!event.target.closest("[data-recommend-retry]")) return;
+  invalidateRecommendations();
+  void refreshRecommendations();
+});
 
 function setupRecommendationScroll() {
   const viewport = document.querySelector("#recommendation-viewport");
@@ -1992,6 +2058,8 @@ async function submitReview(item, form) {
     loadedTitleReviewKeys.add(key);
     titleReviewErrors.delete(key);
     showTitleDetails(item);
+    invalidateRecommendations();
+    await refreshRecommendations();
   } catch (error) {
     if (generation !== titleReviewCacheGeneration) return;
     reviewMessage.textContent = error.message || t("reviewSaveError");
@@ -2375,7 +2443,16 @@ function render() {
   renderProfileControls();
   searchContext.hidden = state.view !== "discover";
   if (searchContext.hidden) searchContext.replaceChildren();
-  recommendationsContainer.innerHTML = state.view === "discover" && !state.query.trim() ? renderRecommendedSection() : "";
+  const showRecommendations = state.view === "discover" && !state.query.trim();
+  recommendationsContainer.innerHTML = showRecommendations ? renderRecommendedSection() : "";
+  if (
+    showRecommendations
+    && authenticatedUser
+    && readAccountData("profileSetupComplete", false)
+    && recommendationLoadState === "idle"
+  ) {
+    void refreshRecommendations();
+  }
 
   if (searchPanel) {
     searchPanel.style.display = state.view === "profile" ? "none" : "block";
@@ -2798,6 +2875,7 @@ results.addEventListener("click", async (event) => {
     authenticatedUser = null;
     accountProfileSyncReady = false;
     clearTitleReviewCache();
+    invalidateRecommendations();
     appShell.hidden = true;
     authGate.hidden = false;
     loginForm.reset();
@@ -3210,6 +3288,10 @@ Promise.all([
       ...curatedTitles.map(applyLocalRating),
       ...records.filter((item) => !existingKeys.has(titleKey(item))).map((item) => applyLocalRating({ ...item, provisional: item.age === null })),
     ];
+    resolveTitleCatalogReady();
     render();
   })
-  .catch(() => {});
+  .catch(() => {
+    titleCatalogLoadFailed = true;
+    resolveTitleCatalogReady();
+  });

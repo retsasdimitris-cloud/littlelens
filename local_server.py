@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import http.cookies
 import json
+import logging
 import os
 import re
 import secrets
@@ -22,6 +23,7 @@ from credential_store import (
     placeholder_hash,
     placeholder_salt,
 )
+from recommender import RecommendationProfileError, get_profile_recommendations
 from streaming_availability import (
     AvailabilityConfigurationError,
     AvailabilityLookupError,
@@ -326,6 +328,41 @@ class AuthHandler(SimpleHTTPRequestHandler):
                     (user["id"],),
                 ).fetchone()
             self.send_json(200, {"profile": json.loads(row["data"]) if row else None})
+            return
+        if path == "/api/recommendations":
+            user = self.client_session()
+            if not user:
+                self.send_json(401, {"error": "Please sign in to view recommendations."})
+                return
+            try:
+                active_profile_id = parse_qs(urlsplit(self.path).query).get(
+                    "profile_id", [None]
+                )[0]
+                with database_connection() as connection:
+                    profile_row = connection.execute(
+                        "SELECT data FROM user_profiles WHERE user_id = ?",
+                        (user["id"],),
+                    ).fetchone()
+                    rating_rows = connection.execute(
+                        "SELECT title, score FROM reviews WHERE user_id = ?",
+                        (user["id"],),
+                    ).fetchall()
+                profile_data = json.loads(profile_row["data"]) if profile_row else None
+                ratings = {row["title"]: row["score"] for row in rating_rows}
+                recommendations = get_profile_recommendations(
+                    profile_data,
+                    ratings,
+                    top_n=5,
+                    active_profile_id=active_profile_id,
+                )
+            except RecommendationProfileError as error:
+                self.send_json(409, {"error": str(error)})
+                return
+            except Exception:
+                logging.exception("Recommendations endpoint failed")
+                self.send_json(500, {"error": "Recommendations could not be loaded."})
+                return
+            self.send_json(200, {"recommendations": recommendations})
             return
         if path == "/api/reviews":
             user = self.client_session()
