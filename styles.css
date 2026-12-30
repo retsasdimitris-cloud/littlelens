@@ -243,6 +243,7 @@ kbd { padding: 3px 6px; border: 1px solid #e9e8e0; border-radius: 3px; color: #9
 .profile-panel { min-height: 170px; padding: 16px 18px; border: 1px solid #e6e1d7; border-radius: 4px; background: var(--panel); }
 .profile-panel-wide { grid-column: 1 / -1; }
 .profile-panel-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.profile-panel-actions { display: flex; align-items: center; gap: 6px; }
 .profile-panel-header h4 { margin: 0; font: 700 13px var(--display); }
 .profile-panel-button { border: 1px solid #dfe4d9; border-radius: 3px; background: transparent; padding: 5px 8px; color: #58675c; font-size: 9px; font-weight: 600; cursor: pointer; }
 .profile-panel-button:hover { background: #f3f3ed; }

@@ -1501,6 +1501,12 @@ function persistProfiles() {
   invalidateRecommendations();
 }
 
+function clearProfileFilters(profile) {
+  profile.genres = [];
+  profile.avoid = [];
+  profile.learning = [];
+}
+
 function itemSearchText(item) {
   return `${item.title} ${item.type} ${item.maker} ${item.tags.join(" ")}`.toLowerCase();
 }
@@ -2508,7 +2514,13 @@ function render() {
       </section>
       <div class="profile-grid">
         <section class="profile-panel">
-          <div class="profile-panel-header"><h4>Preferences</h4><button type="button" id="profile-panel-edit-button" class="profile-panel-button">Edit</button></div>
+          <div class="profile-panel-header">
+            <h4>Preferences</h4>
+            <div class="profile-panel-actions">
+              <button type="button" id="profile-panel-clear-interests-button" class="profile-panel-button">${t("clearFilters")}</button>
+              <button type="button" id="profile-panel-edit-button" class="profile-panel-button">Edit</button>
+            </div>
+          </div>
           <div class="profile-detail-block">
             <p class="profile-detail-label">Favorite genres</p>
             <div class="profile-chip-wrap">${profileGenres}</div>
@@ -2559,6 +2571,11 @@ function render() {
       });
     });
     document.querySelector("#profile-panel-edit-button").addEventListener("click", () => openProfileDialog(profile));
+    document.querySelector("#profile-panel-clear-interests-button").addEventListener("click", () => {
+      clearProfileFilters(profile);
+      persistProfiles();
+      render();
+    });
     document.querySelector("#profile-panel-manage-button").addEventListener("click", () => openProfileDialog());
     document.querySelector("#profile-panel-clear-button").addEventListener("click", () => {
       profile.searches = [];
@@ -2772,7 +2789,6 @@ function renderProfileEditor(profile, wizard = profileWizardEnabled) {
   }).join("");
   document.querySelector("#learning-options").innerHTML = Object.keys(learningGoalOptions).map((goal) => `<label class="preference-option"><input type="checkbox" name="learning" value="${escapeHtml(goal)}"${profile?.learning?.includes(goal) ? " checked" : ""}><span>${escapeHtml(localizeTerm(goal))}</span></label>`).join("");
   document.querySelector("#delete-profile-button").disabled = !profile || profiles.length <= 1;
-  document.querySelector("#clear-learning-button").disabled = !profile || (!profile.likes.length && !profile.searches.length);
   renderProfileList();
   updateProfileWizard();
   applyTranslations(document.querySelector("#profile-dialog"));
@@ -2898,12 +2914,18 @@ document.querySelector("#delete-profile-button").addEventListener("click", () =>
 
 document.querySelector("#clear-learning-button").addEventListener("click", () => {
   const profile = profiles.find((item) => item.id === editingProfileId);
-  if (!profile) return;
-  profile.likes = [];
-  profile.searches = [];
-  persistProfiles();
-  render();
-  renderProfileEditor(profile);
+  if (profile) {
+    clearProfileFilters(profile);
+    profile.likes = [];
+    profile.searches = [];
+    persistProfiles();
+    render();
+  }
+  document.querySelectorAll(
+    "#genre-options input, #avoid-options input, #learning-options input",
+  ).forEach((input) => {
+    input.checked = false;
+  });
 });
 
 resultsSection.addEventListener("click", (event) => {
